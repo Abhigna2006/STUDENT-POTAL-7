@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Next-Generation Enterprise Student Portal Base Layer Architecture with modular routes, JWT authentication, and RBAC middleware.">
+  <title>Apex Student Portal | Enterprise Base Layer</title>
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Portal Styles -->
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="brand-section">
+        <img src="./assets/images/university_logo.jpg" alt="Apex University Crest" class="brand-logo" id="brandLogo">
+        <div class="brand-text">
+          <h2>Apex Portal</h2>
+          <span>Academic System</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-category">Main Navigation</div>
+        <a class="nav-link active" id="navDashboard" onclick="switchPortalTab('dashboard')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-link" id="navSubjects" onclick="switchPortalTab('subjects')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Subjects & Syllabi</span>
+          <span class="nav-badge">5</span>
+        </a>
+        <a class="nav-link" id="navTimetable" onclick="switchPortalTab('timetable')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Class Timetable</span>
+          <span class="nav-badge" style="background: var(--primary);">LIVE</span>
+        </a>
+        <a class="nav-link" id="navFaculty" onclick="switchPortalTab('faculty')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span>Faculty Directory</span>
+        </a>
+        <a class="nav-link" id="navAssignments" onclick="switchPortalTab('assignments')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span>Assignments</span>
+          <span class="nav-badge" style="background: var(--accent-rose);" id="asgPendingBadge">3 Due</span>
+        </a>
+        <a class="nav-link" id="navFees" onclick="switchPortalTab('fees')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          <span>Fee Payments</span>
+          <span class="nav-badge" style="background: var(--accent-amber);">$1,200</span>
+        </a>
+        <a class="nav-link" id="navHostel" onclick="switchPortalTab('hostel')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          <span>Hostel Housing & Fees</span>
+          <span class="nav-badge" id="hostelNavBadge" style="background: var(--primary);">ROOMS</span>
+        </a>
+        <a class="nav-link" id="navHallTickets" onclick="switchPortalTab('hall-tickets')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+          <span>Hall Tickets</span>
+          <span class="nav-badge" style="background: var(--accent-emerald);">NEW</span>
+        </a>
+
+        <div class="nav-category">Administrative Switch</div>
+        <a class="nav-link" href="/admin.html" style="color: var(--accent-rose);">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>Admin Command Board →</span>
+        </a>
+
+        <div class="nav-category">Architecture & Verification</div>
+        <a class="nav-link" href="#apiExplorer" id="navMiddlewareTester">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          <span>Middleware Playground</span>
+        </a>
+      </nav>
+
+
+
+      <!-- Current Student Profile Mini Card -->
+      <div class="sidebar-footer">
+        <div class="student-card-mini">
+          <img src="./assets/images/student_avatar.jpg" alt="Student Profile Photo" id="studentAvatar">
+          <div class="student-card-details">
+            <div class="name" id="studentName">Alex Morgan</div>
+            <div class="id" id="studentId">STU-2024-8841</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Application Wrapper -->
+    <main class="main-wrapper">
+      <!-- Top Sticky Header -->
+      <header class="header-topbar">
+        <div class="header-left">
+          <button class="menu-toggle-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="term-tag">
+            <span class="dot"></span>
+            <span>Fall Semester 2026</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Real-Time API Health Status -->
+          <div class="api-status-pill" id="apiStatusBadge">
+            <span class="pulse-indicator"></span>
+            <span>REST API Active</span>
+          </div>
+
+          <!-- Dark/Light Mode Switcher -->
+          <button class="theme-btn" id="themeToggleBtn" aria-label="Toggle theme" title="Toggle Dark/Light Mode">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+
+          <!-- Sign Out Action -->
+          <button class="btn-logout" id="logoutBtn" onclick="handleLogout()" title="Sign out of current session">
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Dashboard Content -->
+      <section class="content-area">
+        <!-- View Heading -->
+        <header class="view-header">
+          <div>
+            <h1 id="portalGreeting">Student Academic Overview</h1>
+            <p>Welcome to your academic base portal. Connected directly to Express API & RBAC middleware.</p>
+          </div>
+        </header>
+
+        <!-- KPI Metrics Grid -->
+        <section class="metrics-grid" aria-label="Academic KPI Metrics">
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Cumulative GPA</span>
+              <div class="metric-icon-wrap" style="background: rgba(99, 102, 241, 0.15); color: var(--primary);">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="valGpa">3.84</div>
+            <div class="metric-sub" style="color: var(--accent-emerald);">
+              <span>★ Honor Roll Standing</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Credits Earned</span>
+              <div class="metric-icon-wrap" style="background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan);">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="valCredits">88/120</div>
+            <div class="metric-sub">
+              <span>73.3% Degree Progress</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Attendance Rate</span>
+              <div class="metric-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="valAttendance">91.2%</div>
+            <div class="metric-sub" style="color: var(--accent-emerald);">
+              <span>● Safe Attendance Record</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-label">Active Term</span>
+              <div class="metric-icon-wrap" style="background: rgba(245, 158, 11, 0.15); color: var(--accent-amber);">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+            </div>
+            <div class="metric-value">5 Courses</div>
+            <div class="metric-sub">
+              <span>17 Credit Hours</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dashboard Main Columns -->
+        <div class="dashboard-layout">
+          <!-- Left: Enrolled Courses List -->
+          <div>
+            <div class="panel-card" id="coursesPanel">
+              <div class="panel-title-bar">
+                <h3>Registered Courses & Performance</h3>
+                <span class="panel-action-link" onclick="switchPortalTab('subjects')">Full Catalog & Syllabi →</span>
+              </div>
+              <div class="course-list" id="coursesContainer">
+                <div style="color: var(--text-muted); font-size: 0.9rem;">Loading enrolled courses from API...</div>
+              </div>
+            </div>
+
+            <!-- Class Timetables Section -->
+            <div class="panel-card" id="timetableSection">
+              <div class="panel-title-bar">
+                <div>
+                  <h3>Weekly Class Timetable</h3>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                    Fall 2026 Academic Schedule • Turing Complex & Science Quad
+                  </p>
+                </div>
+                <span class="seat-pill" style="color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.3);">FALL 2026</span>
+              </div>
+
+              <!-- Day selector tabs -->
+              <div class="day-selector-bar">
+                <button class="day-tab-btn active" onclick="renderTimetableDay('All', this)">Full Week Matrix</button>
+                <button class="day-tab-btn" onclick="renderTimetableDay('Monday', this)">Monday</button>
+                <button class="day-tab-btn" onclick="renderTimetableDay('Tuesday', this)">Tuesday</button>
+                <button class="day-tab-btn" onclick="renderTimetableDay('Wednesday', this)">Wednesday</button>
+                <button class="day-tab-btn" onclick="renderTimetableDay('Thursday', this)">Thursday</button>
+                <button class="day-tab-btn" onclick="renderTimetableDay('Friday', this)">Friday</button>
+              </div>
+
+              <div id="timetableContainer">
+                <div style="color: var(--text-muted); font-size: 0.9rem;">Loading weekly timetable...</div>
+              </div>
+            </div>
+
+            <!-- Subjects & Syllabi Detailed Catalog Section -->
+            <div class="panel-card" id="subjectsSection">
+              <div class="panel-title-bar">
+                <div>
+                  <h3>Subjects & Course Syllabus Outlines</h3>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                    Department of Computer Science & Engineering • 17 Enrolled Credit Hours • Direct PDF Downloads
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn-pill" style="border-color: rgba(99,102,241,0.4); color: var(--primary-light);" onclick="downloadAllSyllabiZip()">
+                    📦 Download All (ZIP Bundle)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Filter and Search Row -->
+              <div style="display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; align-items: center;">
+                <div style="flex: 1; min-width: 220px; position: relative;">
+                  <input type="text" id="subjectsSearchInput" class="pay-input" style="width: 100%; padding-left: 36px;" placeholder="Search subject code, title, or professor..." oninput="filterSubjectsCatalog()">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                  <button class="preset-chip-btn active" id="chipSubAll" onclick="filterSubjectsByCategory('ALL', this)">All (5)</button>
+                  <button class="preset-chip-btn" id="chipSubCore" onclick="filterSubjectsByCategory('CS', this)">CS Core</button>
+                  <button class="preset-chip-btn" id="chipSubSystems" onclick="filterSubjectsByCategory('SYSTEMS', this)">Systems & Cloud</button>
+                  <button class="preset-chip-btn" id="chipSubMath" onclick="filterSubjectsByCategory('MATH', this)">Math</button>
+                </div>
+              </div>
+
+              <!-- Subjects Grid Container -->
+              <div class="subjects-catalog-grid" id="subjectsContainer">
+                <div style="color: var(--text-muted); font-size: 0.9rem; padding: 20px;">Loading subjects and syllabus catalog from API...</div>
+              </div>
+            </div>
+
+            <!-- Faculty Directory Section -->
+            <div class="panel-card" id="facultySection">
+              <div class="panel-title-bar">
+                <div>
+                  <h3>Faculty Directory & Office Hours</h3>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                    Distinguished Professors • Direct Office Hours & Academic Advising
+                  </p>
+                </div>
+                <span class="seat-pill">5 Professors</span>
+              </div>
+
+              <div id="facultyGridContainer" class="faculty-grid">
+                <!-- Injected via JavaScript from /api/v1/faculty -->
+                <div style="color: var(--text-muted); font-size: 0.9rem;">Loading faculty directory...</div>
+              </div>
+            </div>
+
+            <!-- Coursework Assignments Section -->
+            <div class="panel-card" id="assignmentsSection">
+              <div class="panel-title-bar">
+                <div>
+                  <h3>Coursework Assignments & Review</h3>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                    Fall 2026 Term • Review Coursework, Check Instructor Feedback & Track Grades
+                  </p>
+                </div>
+                <span class="seat-pill" id="asgSummaryPill" style="color: var(--accent-rose); border-color: rgba(244, 63, 94, 0.3);">3 Due</span>
+              </div>
+
+              <!-- Filter Selector for Students -->
+              <div class="day-selector-bar" style="margin-bottom: 16px;">
+                <button class="day-tab-btn active" id="asgFilterAll" onclick="filterStudentAssignments('all', this)">All Tasks</button>
+                <button class="day-tab-btn" id="asgFilterPending" onclick="filterStudentAssignments('pending', this)">Pending Submissions</button>
+                <button class="day-tab-btn" id="asgFilterSubmitted" onclick="filterStudentAssignments('submitted', this)">Submitted Solutions</button>
+                <button class="day-tab-btn" id="asgFilterGraded" onclick="filterStudentAssignments('graded', this)">Graded & Evaluated</button>
+              </div>
+
+              <div id="assignmentsContainer" class="assignment-grid">
+                <div style="color: var(--text-muted); font-size: 0.9rem;">Loading assignments...</div>
+              </div>
+            </div>
+
+            <!-- Fee Payments & Invoice Breakdown Section -->
+            <div class="panel-card" id="feePanelSection">
+              <div class="panel-title-bar">
+                <div>
+                  <h3>Tuition & Fee Ledger</h3>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">Term: Fall 2026 • Bursar Office</span>
+                </div>
+                <span class="seat-pill" id="feeStatusPill">PARTIALLY PAID</span>
+              </div>
+
+              <div class="fee-card-highlight">
+                <div style="font-size: 0.95rem; font-weight: 600;">Account Balance Overview</div>
+                <div class="fee-stats-bar">
+                  <div class="fee-stat-box">
+                    <div class="title">Total Semester Fee</div>
+                    <div class="amount" id="valTotalFee">$4,800.00</div>
+                  </div>
+                  <div class="fee-stat-box paid">
+                    <div class="title">Amount Paid</div>
+                    <div class="amount" id="valAmountPaid">$3,600.00</div>
+                  </div>
+                  <div class="fee-stat-box pending">
+                    <div class="title">Pending Balance</div>
+                    <div class="amount" id="valPendingFee">$1,200.00</div>
+                  </div>
+                </div>
+
+                <!-- Payment Gateway Action Box -->
+                <div class="payment-action-box" style="flex-direction: column; align-items: stretch; gap: 14px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <div>
+                      <div style="font-weight: 700; font-size: 0.95rem; color: #fff;">Make a Fee Payment (Net Banking, UPI, Cards)</div>
+                      <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+                        Due by October 15, 2026 • 256-Bit SSL Bank Encrypted • Instant Official Receipt
+                      </div>
+                    </div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                      <button type="button" class="preset-chip-btn active" onclick="setPaymentPreset(300)">$300 (Term 2)</button>
+                      <button type="button" class="preset-chip-btn" onclick="setPaymentPreset(600)">$600 (Mid-term)</button>
+                      <button type="button" class="preset-chip-btn" onclick="setPaymentPreset(1200)">$1,200 (Full Settlement)</button>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <div class="pay-input-group" style="flex: 1; min-width: 220px;">
+                      <span style="font-weight: 700; color: var(--text-muted);">$</span>
+                      <input type="number" class="pay-input" id="payAmountInput" value="300" min="50" step="50" style="width: 100%;">
+                    </div>
+                    <button class="pay-btn-primary" id="btnProcessPayment" onclick="openPaymentGatewayModal()" style="display: flex; align-items: center; gap: 8px; padding: 10px 22px;">
+                      <span>🏛️ Proceed to Pay Fees (Net Banking / Banks)</span>
+                      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Campus Residence & Hostel Fee CTA -->
+                <div class="hostel-fee-cta-box" id="hostelFeeCtaBanner">
+                  <div style="display: flex; align-items: center; gap: 14px;">
+                    <span style="font-size: 1.8rem;">🏢</span>
+                    <div>
+                      <div style="font-weight: 700; color: #fff; font-size: 0.95rem;" id="hostelCtaTitle">Interested in On-Campus Hostel Accommodation?</div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;" id="hostelCtaSubtitle">
+                        Explore AC / Non-AC residence halls with dining plans. Opting in adds the term hostel fee to your ledger.
+                      </div>
+                    </div>
+                  </div>
+                  <button class="btn-pill" style="border-color: rgba(99, 102, 241, 0.5); color: var(--primary-light); font-weight: 700;" onclick="switchPortalTab('hostel')">
+                    <span>Manage Hostel & Room Allotment →</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Fee Breakdown & Recent Receipts -->
+              <div style="margin-top: 20px;">
+                <h4 style="font-size: 0.95rem; margin-bottom: 10px;">Payment History & Official Receipts</h4>
+                <div class="data-table-wrapper">
+                  <table class="portal-table" id="transactionsTable">
+                    <thead>
+                      <tr>
+                        <th>Receipt #</th>
+                        <th>Transaction ID</th>
+                        <th>Date & Time</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="transactionsTableBody">
+                      <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading transactions...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Campus Residence & Hostel Accommodation Section -->
+            <div class="panel-card" id="hostelSection">
+              <div class="panel-title-bar">
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.25rem;">🏢</span>
+                    <h3 style="margin: 0;">Campus Residence & Hostel Accommodation</h3>
+                  </div>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                    Fall 2026 Term • On-Campus Housing Opt-in, Room Allocation, Meal Plans & Residence Fee Clearance
+                  </p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span class="seat-pill" id="hostelStatusBadge" style="color: var(--accent-cyan); border-color: rgba(6, 182, 212, 0.4);">CHECKING STATUS...</span>
+                  <button class="btn-pill" onclick="loadHostelData()" title="Refresh Hostel Data">🔄 Refresh</button>
+                </div>
+              </div>
+
+              <!-- Hostel Main Content Area (Rendered via JS depending on Opt-In status) -->
+              <div id="hostelContainer">
+                <div style="color: var(--text-muted); font-size: 0.9rem; padding: 24px; text-align: center;">
+                  Loading campus residence & hostel details...
+                </div>
+              </div>
+            </div>
+
+            <!-- Examination Hall Ticket / Admit Card Section -->
+            <div class="panel-card" id="hallTicketSection">
+              <div class="panel-title-bar">
+                <div>
+                  <h3>Examination Hall Ticket (Admit Card)</h3>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                    Issued by Controller of Examinations • Subject to 75% attendance and fee clearance
+                  </p>
+                </div>
+                <button class="btn-pill" onclick="window.print()" style="display: flex; align-items: center; gap: 6px;">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                  <span>Print Ticket</span>
+                </button>
+              </div>
+
+              <div id="hallTicketContainer">
+                <div style="color: var(--text-muted); font-size: 0.9rem;">Loading hall ticket details...</div>
+              </div>
+            </div>
+
+            <!-- Interactive Route & Middleware Testing Console -->
+            <div class="panel-card" id="apiExplorer">
+              <div class="panel-title-bar">
+                <div>
+                  <h3>Base Layer Middleware & Route Playground</h3>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+                    Test all endpoints: Auth, Subjects, Timetables, Faculty, Fees, and Hall Tickets.
+                  </p>
+                </div>
+                <span id="apiTestStatus" style="font-size: 0.8rem; font-weight: 700; color: var(--accent-emerald);">Ready</span>
+              </div>
+
+              <!-- Test Triggers -->
+              <div class="api-tester-controls">
+                <button class="btn-pill" onclick="testApiEndpoint('health')">GET /health</button>
+                <button class="btn-pill" onclick="testApiEndpoint('schedule')">GET /schedule (200)</button>
+                <button class="btn-pill" onclick="testApiEndpoint('faculty')">GET /faculty (200)</button>
+                <button class="btn-pill" onclick="testApiEndpoint('assignments')">GET /assignments (200)</button>
+                <button class="btn-pill" onclick="testApiEndpoint('fees')">GET /fees (200)</button>
+                <button class="btn-pill" style="border-color: rgba(16, 185, 129, 0.4); color: var(--accent-emerald);" onclick="testApiEndpoint('pay_fee')">POST /fees/pay ($200)</button>
+                <button class="btn-pill" onclick="testApiEndpoint('hall_tickets')">GET /hall-tickets (200)</button>
+                <button class="btn-pill" style="border-color: rgba(244, 63, 94, 0.4); color: var(--accent-rose);" onclick="testApiEndpoint('unauthorized')">Test 401 Unauthorized</button>
+                <button class="btn-pill" style="border-color: rgba(245, 158, 11, 0.4); color: var(--accent-amber);" onclick="testApiEndpoint('forbidden')">Test 403 Forbidden</button>
+                <button class="btn-pill" style="border-color: rgba(244, 63, 94, 0.4); color: var(--accent-rose);" onclick="testApiEndpoint('validation_error')">Test 400 Bad Request</button>
+                <button class="btn-pill" onclick="testApiEndpoint('not_found')">Test 404 Not Found</button>
+              </div>
+
+              <!-- Terminal Response Output -->
+              <div class="api-explorer-box">
+                <pre class="code-output" id="apiResponseOutput">// Click any button above to test the Express middleware pipeline live</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Deadlines & Academic Notice -->
+          <div>
+            <div class="panel-card">
+              <div class="panel-title-bar">
+                <h3>Upcoming Deadlines</h3>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Syncing live</span>
+              </div>
+              <div id="deadlinesContainer">
+                <div style="color: var(--text-muted); font-size: 0.88rem;">Loading deadlines...</div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-title-bar">
+                <h3>Assigned Faculty Advisor</h3>
+              </div>
+              <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 14px;">
+                <img src="./assets/images/faculty_vance.jpg" alt="Dr. Robert Vance" style="width: 52px; height: 52px; border-radius: var(--radius-md); object-fit: cover; border: 2px solid var(--primary);">
+                <div>
+                  <div style="font-weight: 700; font-size: 0.98rem;">Dr. Robert Vance</div>
+                  <div style="font-size: 0.8rem; color: var(--primary-light);">Department Chair • Turing Hall #412</div>
+                </div>
+              </div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
+                Office Hours: MWF 2:00 PM - 4:00 PM. Advising topics: Degree audits, capstone thesis, independent study.
+              </div>
+              <button class="pay-btn-primary" style="width: 100%; padding: 8px 14px; font-size: 0.82rem;" onclick="openAdvisingModal('fac_vance', 'Dr. Robert Vance', ['Wed 02:30 PM', 'Wed 03:00 PM', 'Fri 02:00 PM'])">
+                📅 Schedule Advising Slot
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Advising Booking Modal -->
+  <div class="modal-overlay" id="advisingModal">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeAdvisingModal()" aria-label="Close modal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 4px;">Book Office Hours Advising</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted);" id="modalFacultySubtitle">Select an available slot with Professor</p>
+
+      <div style="margin-top: 18px;">
+        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Available Time Slots:</label>
+        <div class="slot-chips-picker" id="modalSlotsContainer"></div>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <label for="advisingTopicInput" style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Discussion Topic / Note:</label>
+        <input type="text" id="advisingTopicInput" class="pay-input" style="width: 100%; margin-top: 6px;" placeholder="e.g. Distributed Systems Milestone 2 review">
+      </div>
+
+      <button class="pay-btn-primary" style="width: 100%;" id="confirmAdvisingBtn" onclick="submitAdvisingBooking()">
+        Confirm Appointment
+      </button>
+    </div>
+  </div>
+
+  <!-- Student Assignment Submission Modal (LMS Style Drag & Drop File Upload) -->
+  <div class="modal-overlay" id="assignmentModal">
+    <div class="modal-box" style="max-width: 640px;">
+      <button class="modal-close-btn" onclick="closeAssignmentModal()" aria-label="Close modal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+        <span class="course-code-pill" id="modalAsgCourseCode">CS-401</span>
+        <span class="seat-pill" style="color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.4);">PENDING SUBMISSION</span>
+      </div>
+
+      <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 4px;" id="modalAsgTitle">Add submission</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;" id="modalAsgSubtitle">Upload your coursework solutions in any document, code, or archive format.</p>
+
+      <input type="hidden" id="modalAsgId" value="">
+
+      <!-- LMS File Submissions Section -->
+      <div style="margin-bottom: 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 700; color: var(--text-main);">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: var(--primary-light);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>File submissions</span>
+          </div>
+          <span style="font-size: 0.74rem; color: var(--text-muted);">Maximum file size: <strong>50 MB</strong>, max files: <strong>5</strong></span>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div class="dropzone-container" id="asgDropzone" onclick="document.getElementById('asgFileInput').click()">
+          <input type="file" id="asgFileInput" class="dropzone-file-input" multiple accept=".pdf,.doc,.docx,.epub,.gdoc,.odt,.oth,.ott,.rtf,.txt,.zip,.tar,.gz,.py,.java,.c,.cpp,.js,.json,.csv,.png,.jpg,.jpeg">
+          
+          <div class="dropzone-icon-circle">
+            <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke-width="1.8" stroke-dasharray="2 2" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v8m0 0l-3-3m3 3l3-3"/>
+            </svg>
+          </div>
+          <div class="dropzone-title">You can drag and drop files here to add them.</div>
+          <div class="dropzone-subtitle">or click anywhere in this area to select from device</div>
+        </div>
+
+        <!-- Accepted File Types Box -->
+        <div class="accepted-types-box">
+          <strong>Accepted file types:</strong> Any document or source format (PDF <code>.pdf</code>, Word <code>.doc, .docx</code>, Plain/Rich Text <code>.txt, .rtf</code>, Source Code <code>.py, .java, .c, .cpp, .js</code>, Archives <code>.zip, .tar.gz</code>, Images <code>.png, .jpg</code>)
+        </div>
+
+        <!-- Attached Files List -->
+        <div class="uploaded-files-list" id="asgUploadedFilesList">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Supplementary Details (Optional URL & Notes) -->
+      <div style="background: rgba(0,0,0,0.15); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 20px;">
+        <div style="margin-bottom: 12px;">
+          <label for="asgRepoUrlInput" style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">GitHub / Cloud Project URL (Optional):</label>
+          <input type="url" id="asgRepoUrlInput" class="pay-input" style="width: 100%; margin-top: 4px; font-size: 0.82rem;" placeholder="https://github.com/alexmorgan/cs401-lab1">
+        </div>
+
+        <div>
+          <label for="asgNotesInput" style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Submission Notes / Comments:</label>
+          <textarea id="asgNotesInput" class="pay-input" style="width: 100%; height: 60px; margin-top: 4px; resize: vertical; font-family: inherit; font-size: 0.82rem;" placeholder="Add remarks, implementation overview, or test instructions..."></textarea>
+        </div>
+      </div>
+
+      <!-- LMS Save & Cancel Buttons -->
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <button class="lms-btn-save" id="confirmAsgSubmitBtn" onclick="handleAssignmentSubmit()">
+          Save changes
+        </button>
+        <button class="lms-btn-cancel" onclick="closeAssignmentModal()">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Submission Review & Feedback Modal -->
+  <div class="modal-overlay" id="submissionReviewModal">
+    <div class="modal-box" style="max-width: 600px;">
+      <button class="modal-close-btn" onclick="closeSubmissionReviewModal()" aria-label="Close modal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+        <span class="course-code-pill" id="reviewModalCourseCode">CS-432</span>
+        <span class="seat-pill" id="reviewModalStatusPill">GRADED</span>
+      </div>
+
+      <h3 style="font-size: 1.3rem; font-weight: 700;" id="reviewModalTitle">Assignment Review</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;" id="reviewModalDesc">Detailed submission ledger and professor evaluation</p>
+
+      <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; margin: 18px 0;">
+        <h4 style="font-size: 0.9rem; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+          <span>📦 Your Submitted Solution</span>
+        </h4>
+        <div style="font-size: 0.82rem; margin-bottom: 8px;">
+          <span style="color: var(--text-muted);">Timestamp:</span> <strong id="reviewModalDate">—</strong>
+        </div>
+
+        <!-- Submitted Files Section -->
+        <div style="margin-bottom: 12px;">
+          <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Uploaded Solution Files:</span>
+          <div id="reviewModalFilesContainer" style="margin-top: 6px; display: flex; flex-direction: column; gap: 6px;">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div style="font-size: 0.82rem; margin-bottom: 8px;" id="reviewModalRepoRow">
+          <span style="color: var(--text-muted);">Repository / Cloud URL:</span>
+          <div id="reviewModalRepo" style="margin-top: 4px; word-break: break-all;">—</div>
+        </div>
+        <div style="font-size: 0.82rem;">
+          <span style="color: var(--text-muted);">Student Notes:</span>
+          <p id="reviewModalNotes" style="margin-top: 4px; color: var(--text-main); font-style: italic; background: var(--bg-card); padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">—</p>
+        </div>
+      </div>
+
+      <!-- Instructor Evaluation Block -->
+      <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <h4 style="font-size: 0.9rem; color: var(--primary-light);">🎓 Faculty Evaluation & Score</h4>
+          <span id="reviewModalScore" style="font-size: 1.15rem; font-weight: 800; color: var(--accent-emerald);">—</span>
+        </div>
+        <p id="reviewModalFeedback" style="font-size: 0.85rem; color: var(--text-main); line-height: 1.5;">Awaiting instructor evaluation.</p>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button class="pay-btn-primary" style="flex: 1;" onclick="closeSubmissionReviewModal()">Close Review</button>
+        <button class="btn-pill" id="reviewModalResubmitBtn" style="border-color: var(--border-light);" onclick="switchToSubmitFromReview()">Resubmit Solution</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comprehensive Fee Payment Gateway Modal (NetBanking, Banks, UPI, Cards) -->
+  <div class="modal-overlay" id="feePaymentGatewayModal">
+    <div class="gateway-modal-box">
+      <!-- Modal Close Button -->
+      <button class="modal-close-btn" onclick="closePaymentGatewayModal()" aria-label="Close modal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <!-- Header Bar -->
+      <div class="gateway-header-bar">
+        <div class="gateway-header-left">
+          <img src="./assets/images/university_logo.jpg" alt="University Logo" style="width: 36px; height: 36px; border-radius: 6px;">
+          <div>
+            <h3 style="font-size: 1.1rem; color: #fff; font-weight: 700;">Apex University Payment Gateway</h3>
+            <div style="font-size: 0.74rem; color: var(--text-muted);">Bursar Fee Settlement Portal • Fall 2026</div>
+          </div>
+        </div>
+        <div class="gateway-badge-secure">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span>256-bit SSL Bank Encrypted</span>
+        </div>
+      </div>
+
+      <!-- Summary Band -->
+      <div class="gateway-summary-band">
+        <div>
+          <span style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Student Payer</span>
+          <div style="font-size: 0.88rem; font-weight: 600; color: var(--text-main);">Alex Morgan <span style="font-size: 0.76rem; color: var(--text-muted); font-family: monospace;">(STU-2024-8841)</span></div>
+        </div>
+        <div>
+          <span style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Pending Balance</span>
+          <div style="font-size: 0.95rem; font-weight: 700; color: var(--accent-amber);">$1,200.00</div>
+        </div>
+        <div style="text-align: right;">
+          <span style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Amount Payable</span>
+          <div style="font-size: 1.25rem; font-weight: 800; color: var(--accent-emerald);">$<span class="gatewayPayableAmountSpan">300.00</span></div>
+        </div>
+      </div>
+
+      <!-- Phase 1: Method Selection Panel -->
+      <div id="gatewayMethodSelectionPanel">
+        <!-- Navigation Tabs -->
+        <div class="gateway-tabs-bar">
+          <div class="gateway-tab-item active" id="tabBtnNetbanking" onclick="switchGatewayTab('netbanking')">
+            <span>🏛️</span>
+            <span>Net Banking</span>
+          </div>
+          <div class="gateway-tab-item" id="tabBtnUpi" onclick="switchGatewayTab('upi')">
+            <span>📱</span>
+            <span>UPI / QR Code</span>
+          </div>
+          <div class="gateway-tab-item" id="tabBtnCards" onclick="switchGatewayTab('cards')">
+            <span>💳</span>
+            <span>Cards</span>
+          </div>
+          <div class="gateway-tab-item" id="tabBtnNeft" onclick="switchGatewayTab('neft')">
+            <span>🏦</span>
+            <span>NEFT / RTGS</span>
+          </div>
+        </div>
+
+        <!-- Tab 1: Net Banking Content -->
+        <div class="gateway-tab-content" id="gatewayTabContentNetbanking">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">Select Your Bank</div>
+            <span style="font-size: 0.74rem; color: var(--accent-emerald); font-weight: 600;">✓ Zero Convenience Fee</span>
+          </div>
+
+          <!-- Popular Banks Grid -->
+          <div class="bank-grid-container" id="popularBanksContainer">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- All Banks Dropdown -->
+          <div style="margin-top: 18px;">
+            <label for="allBanksDropdown" style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Or Choose From All Other Banks:</label>
+            <select id="allBanksDropdown" class="pay-input" style="width: 100%; margin-top: 6px; padding: 10px 14px; font-size: 0.88rem;" onchange="onAllBanksSelectChange()">
+              <option value="">-- Select Bank from List --</option>
+              <option value="HDFC">HDFC Bank</option>
+              <option value="SBIN">State Bank of India (SBI)</option>
+              <option value="ICIC">ICICI Bank</option>
+              <option value="UTIB">Axis Bank</option>
+              <option value="KKBK">Kotak Mahindra Bank</option>
+              <option value="PUNB">Punjab National Bank</option>
+              <option value="BARB">Bank of Baroda</option>
+              <option value="CNRB">Canara Bank</option>
+              <option value="UBIN">Union Bank of India</option>
+              <option value="IDFB">IDFC FIRST Bank</option>
+              <option value="INDB">IndusInd Bank</option>
+              <option value="YESB">Yes Bank</option>
+              <option value="CBIN">Central Bank of India</option>
+              <option value="IOBA">Indian Overseas Bank</option>
+              <option value="IDBI">IDBI Bank</option>
+              <option value="FDRL">Federal Bank</option>
+              <option value="SCBL">Standard Chartered Bank</option>
+              <option value="HSBC">HSBC India</option>
+              <option value="CITI">Citibank N.A.</option>
+            </select>
+          </div>
+
+          <!-- NetBanking User ID / Account Ref -->
+          <div style="margin-top: 14px;">
+            <label for="netbankingUserId" style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">NetBanking Customer ID / Username:</label>
+            <input type="text" id="netbankingUserId" class="pay-input" style="width: 100%; margin-top: 6px;" value="NB-8841-ALEX">
+            <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">Simulation mode: Pre-filled with demo credentials</div>
+          </div>
+
+          <!-- Security Reassurance -->
+          <div class="bank-sim-security-note" style="margin-top: 16px;">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div>
+              You will be seamlessly connected to <strong id="selectedBankNotice">HDFC Bank</strong>'s secure NetBanking authentication gateway. No banking passwords or PINs are stored by the university.
+            </div>
+          </div>
+
+          <!-- Proceed Button -->
+          <button class="pay-btn-primary" id="btnLaunchBankSim" onclick="launchBankGatewaySimulation()" style="width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span>Proceed to <span id="btnBankLabel">HDFC Bank</span> NetBanking →</span>
+          </button>
+        </div>
+
+        <!-- Tab 2: UPI / QR Code Content -->
+        <div class="gateway-tab-content" id="gatewayTabContentUpi" style="display: none;">
+          <div style="text-align: center;">
+            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main); margin-bottom: 4px;">Scan & Pay with Any UPI App</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Google Pay, PhonePe, Paytm, BHIM, Cred</div>
+
+            <!-- Dynamic QR Box -->
+            <div class="upi-qr-wrapper">
+              <!-- SVG QR Pattern -->
+              <svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="160" height="160" fill="white"/>
+                <!-- Corner 1 -->
+                <rect x="10" y="10" width="40" height="40" stroke="#0f172a" stroke-width="6"/>
+                <rect x="22" y="22" width="16" height="16" fill="#0f172a"/>
+                <!-- Corner 2 -->
+                <rect x="110" y="10" width="40" height="40" stroke="#0f172a" stroke-width="6"/>
+                <rect x="122" y="22" width="16" height="16" fill="#0f172a"/>
+                <!-- Corner 3 -->
+                <rect x="10" y="110" width="40" height="40" stroke="#0f172a" stroke-width="6"/>
+                <rect x="22" y="122" width="16" height="16" fill="#0f172a"/>
+                <!-- QR Dots Matrix -->
+                <rect x="60" y="15" width="10" height="10" fill="#0f172a"/>
+                <rect x="80" y="15" width="10" height="10" fill="#0f172a"/>
+                <rect x="60" y="35" width="20" height="10" fill="#0f172a"/>
+                <rect x="70" y="60" width="20" height="20" fill="#6366f1"/>
+                <rect x="15" y="65" width="15" height="15" fill="#0f172a"/>
+                <rect x="40" y="70" width="15" height="10" fill="#0f172a"/>
+                <rect x="110" y="65" width="15" height="15" fill="#0f172a"/>
+                <rect x="135" y="75" width="10" height="15" fill="#0f172a"/>
+                <rect x="65" y="95" width="15" height="10" fill="#0f172a"/>
+                <rect x="90" y="95" width="20" height="15" fill="#0f172a"/>
+                <rect x="60" y="120" width="15" height="25" fill="#0f172a"/>
+                <rect x="85" y="125" width="25" height="10" fill="#0f172a"/>
+                <rect x="120" y="115" width="25" height="15" fill="#0f172a"/>
+                <rect x="125" y="135" width="15" height="15" fill="#0f172a"/>
+              </svg>
+            </div>
+
+            <div class="qr-countdown-tag" style="margin-bottom: 18px;">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2"/></svg>
+              <span>QR code valid for: <strong id="upiTimerDisplay">04:45</strong></span>
+            </div>
+
+            <!-- Alternative: Enter UPI ID -->
+            <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; text-align: left;">
+              <label for="upiVpaInput" style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Or Pay via UPI ID / VPA:</label>
+              <div style="display: flex; gap: 8px; margin-top: 6px;">
+                <input type="text" id="upiVpaInput" class="pay-input" style="flex: 1;" value="alex.morgan@oksbi" placeholder="e.g. mobile@upi or name@okaxis">
+                <button class="pay-btn-primary" onclick="processDirectUpiPayment()" style="padding: 0 16px;">Verify & Pay</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Cards Content -->
+        <div class="gateway-tab-content" id="gatewayTabContentCards" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">Credit or Debit Card</div>
+            <div style="display: flex; gap: 6px;">
+              <span class="seat-pill" style="font-size: 0.7rem;">VISA</span>
+              <span class="seat-pill" style="font-size: 0.7rem;">Mastercard</span>
+              <span class="seat-pill" style="font-size: 0.7rem;">RuPay</span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Card Number</label>
+              <input type="text" id="cardNumInput" class="pay-input" style="width: 100%; margin-top: 4px;" value="4242 •••• •••• 8841" maxlength="19">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Expiry Date</label>
+                <input type="text" id="cardExpiryInput" class="pay-input" style="width: 100%; margin-top: 4px;" value="08/29" placeholder="MM/YY">
+              </div>
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">CVV / CVC</label>
+                <input type="password" id="cardCvvInput" class="pay-input" style="width: 100%; margin-top: 4px;" value="841" maxlength="4">
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Cardholder Name</label>
+              <input type="text" id="cardHolderInput" class="pay-input" style="width: 100%; margin-top: 4px;" value="Alex Morgan">
+            </div>
+
+            <button class="pay-btn-primary" onclick="processDirectCardPayment()" style="width: 100%; padding: 12px; margin-top: 6px;">
+              🔒 Pay $<span class="gatewayPayableAmountSpan">300.00</span> Securely
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 4: NEFT / RTGS Content -->
+        <div class="gateway-tab-content" id="gatewayTabContentNeft" style="display: none;">
+          <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main); margin-bottom: 8px;">University Virtual Account for NEFT / RTGS</div>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px;">
+            Transfer directly from your banking app. Once transfer is initiated, provide the UTR reference number for instant settlement.
+          </p>
+
+          <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; font-family: monospace; font-size: 0.82rem; display: flex; flex-direction: column; gap: 8px;">
+            <div><span style="color: var(--text-muted);">Beneficiary:</span> <strong>Apex University Bursar Operations</strong></div>
+            <div><span style="color: var(--text-muted);">Virtual Account:</span> <strong>APEX20248841ALEX</strong></div>
+            <div><span style="color: var(--text-muted);">Bank Name:</span> <strong>State Bank of India</strong></div>
+            <div><span style="color: var(--text-muted);">IFSC Code:</span> <strong>SBIN0004921</strong></div>
+            <div><span style="color: var(--text-muted);">Account Type:</span> <strong>Current Account</strong></div>
+          </div>
+
+          <button class="pay-btn-primary" onclick="processDirectNeftPayment()" style="width: 100%; padding: 12px; margin-top: 16px;">
+            I Have Transferred • Submit UTR Reference
+          </button>
+        </div>
+      </div>
+
+      <!-- Phase 2: Bank Gateway Simulation Screen -->
+      <div id="bankGatewaySimulatorScreen" style="display: none;">
+        <div class="bank-sim-container">
+          <!-- Bank Branding Header -->
+          <div class="bank-sim-header" id="bankSimHeaderBar" style="background: #004c8f;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span id="bankSimBadge" style="background: #fff; color: #004c8f; font-weight: 800; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">HDFC</span>
+              <span id="bankSimTitle" style="font-size: 0.95rem;">HDFC Bank NetBanking Gateway</span>
+            </div>
+            <div style="font-size: 0.76rem; background: rgba(0,0,0,0.3); padding: 3px 8px; border-radius: 4px;">
+              Session: <strong id="simSessionTimer">02:59</strong>
+            </div>
+          </div>
+
+          <div class="bank-sim-body">
+            <!-- Transaction Overview -->
+            <div style="background: rgba(255,255,255,0.04); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 18px; font-size: 0.82rem; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <div><span style="color: var(--text-muted);">Merchant:</span> <strong>Apex University</strong></div>
+              <div><span style="color: var(--text-muted);">Amount:</span> <strong style="color: var(--accent-emerald); font-size: 0.95rem;">$<span class="gatewayPayableAmountSpan">300.00</span></strong></div>
+              <div><span style="color: var(--text-muted);">Student ID:</span> <strong>STU-2024-8841</strong></div>
+              <div><span style="color: var(--text-muted);">Account Ref:</span> <strong id="simAccountRef">NB-8841-ALEX</strong></div>
+            </div>
+
+            <!-- OTP Verification Challenge -->
+            <div style="text-align: center; margin: 20px 0;">
+              <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Two-Factor Authentication (OTP)</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">
+                Enter 6-digit OTP sent to registered mobile <strong style="color: #93c5fd;">+1 (***) ***-8841</strong>
+              </div>
+
+              <input type="text" id="bankOtpInput" class="bank-otp-field" value="849201" maxlength="6">
+
+              <button type="button" class="btn-pill" onclick="autoFillDemoOtp()" style="margin-bottom: 18px; font-size: 0.74rem; border-color: rgba(99, 102, 241, 0.4); color: var(--primary-light);">
+                ⚡ Auto-Fill Demo OTP (849201)
+              </button>
+            </div>
+
+            <!-- Authorization Progress Spinner (Hidden by default) -->
+            <div id="bankAuthProgressBox" style="display: none; text-align: center; padding: 14px; background: rgba(99, 102, 241, 0.1); border-radius: var(--radius-sm); margin-bottom: 14px;">
+              <div style="font-size: 0.85rem; font-weight: 600; color: var(--primary-light);">
+                Connecting to Bank Server & Clearing Transaction...
+              </div>
+              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
+                Securing interbank settlement with Apex University Bursar
+              </div>
+            </div>
+
+            <!-- Simulation Controls -->
+            <div style="display: flex; gap: 12px; margin-top: 14px;">
+              <button class="pay-btn-primary" id="btnConfirmBankAuth" onclick="submitBankPaymentAuthorization()" style="flex: 1; padding: 12px;">
+                Authorize Payment of $<span class="gatewayPayableAmountSpan">300.00</span>
+              </button>
+              <button class="lms-btn-cancel" onclick="cancelBankSimulation()">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3: Payment Success Panel -->
+      <div id="gatewaySuccessScreen" style="display: none;">
+        <div class="gateway-success-panel">
+          <div class="success-check-circle">✓</div>
+          <h3 style="font-size: 1.35rem; color: #fff; font-weight: 800;">Fee Payment Successful!</h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+            Transaction cleared by bank gateway and recorded in university bursar ledger.
+          </p>
+
+          <table class="success-details-table">
+            <tbody>
+              <tr>
+                <td style="color: var(--text-muted);">Official Receipt #:</td>
+                <td><strong id="successReceiptNo" style="color: var(--primary-light);">RCP-2026-XXXX</strong></td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted);">Transaction ID:</td>
+                <td><code id="successTxnId" style="font-size: 0.78rem;">TXN-NB-HDFC-8841-XXXX</code></td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted);">Bank Reference (UTR):</td>
+                <td><strong id="successUtr" style="color: var(--accent-emerald);">UTR829104812</strong></td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted);">Payment Channel:</td>
+                <td id="successMethod"><span class="seat-pill">Net Banking (HDFC Bank)</span></td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted);">Amount Settled:</td>
+                <td><strong style="color: var(--accent-emerald); font-size: 1rem;">$<span id="successAmount">300.00</span></strong></td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted);">Remaining Balance:</td>
+                <td><strong id="successPendingBalance" style="color: var(--accent-amber);">$900.00</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+            <button class="pay-btn-primary" onclick="openStudentReceiptModalFromSuccess()" style="display: flex; align-items: center; gap: 8px;">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span>View & Print Official Receipt</span>
+            </button>
+            <button class="lms-btn-cancel" onclick="closePaymentGatewayModal()">
+              Close & Return to Portal
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Student Bursar Printable Receipt Modal -->
+  <div class="modal-overlay" id="officialStudentReceiptModal">
+    <div class="modal-box" style="max-width: 620px; background: transparent; border: none; box-shadow: none; padding: 0;">
+      <div class="bursar-official-receipt-sheet">
+        <!-- Close Button -->
+        <button class="modal-close-btn" onclick="closeStudentReceiptModal()" aria-label="Close receipt" style="top: 16px; right: 16px; color: #64748b;">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+
+        <!-- Header -->
+        <div class="bursar-receipt-header">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="./assets/images/university_logo.jpg" alt="University Seal" style="width: 52px; height: 52px; border-radius: 8px;">
+            <div>
+              <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0;">Apex University of Technology</h3>
+              <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">Office of the Bursar & Student Accounts • Official Electronic Receipt</div>
+            </div>
+          </div>
+          <div class="receipt-stamp-badge">PAID & CLEARED</div>
+        </div>
+
+        <!-- Receipt Serial and Timestamp -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 20px; font-size: 0.84rem;">
+          <div>
+            <span style="color: #64748b; font-size: 0.76rem; text-transform: uppercase; font-weight: 700;">Receipt Number</span>
+            <div style="font-weight: 800; color: #1e293b; font-size: 1.05rem;" id="receiptSheetNo">RCP-2026-8819</div>
+          </div>
+          <div>
+            <span style="color: #64748b; font-size: 0.76rem; text-transform: uppercase; font-weight: 700;">Date & Time</span>
+            <div style="font-weight: 600; color: #1e293b;" id="receiptSheetDate">Sep 29, 2026, 3:00 PM</div>
+          </div>
+          <div>
+            <span style="color: #64748b; font-size: 0.76rem; text-transform: uppercase; font-weight: 700;">Transaction ID</span>
+            <div style="font-family: monospace; font-size: 0.82rem; font-weight: 600; color: #4338ca;" id="receiptSheetTxnId">TXN-NB-HDFC-8841-0021</div>
+          </div>
+          <div>
+            <span style="color: #64748b; font-size: 0.76rem; text-transform: uppercase; font-weight: 700;">Bank Reference (UTR)</span>
+            <div style="font-family: monospace; font-size: 0.82rem; font-weight: 700; color: #059669;" id="receiptSheetUtr">UTR982187391</div>
+          </div>
+        </div>
+
+        <!-- Student Information -->
+        <div style="margin-bottom: 20px;">
+          <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: #64748b; margin-bottom: 8px;">Payer Student Details</div>
+          <table style="width: 100%; font-size: 0.86rem; border-collapse: collapse;">
+            <tbody>
+              <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 6px 0; color: #64748b;">Student Name:</td>
+                <td style="padding: 6px 0; font-weight: 700; color: #0f172a;" id="receiptSheetStudent">Alex Morgan</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 6px 0; color: #64748b;">Student Roll / ID:</td>
+                <td style="padding: 6px 0; font-family: monospace; font-weight: 600;" id="receiptSheetStudentId">STU-2024-8841</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 6px 0; color: #64748b;">Academic Session:</td>
+                <td style="padding: 6px 0; font-weight: 600;">Fall Term 2026</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; color: #64748b;">Payment Method:</td>
+                <td style="padding: 6px 0; font-weight: 700; color: #4338ca;" id="receiptSheetMethod">Net Banking (HDFC Bank)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Financial Breakdown Table -->
+        <div style="border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 24px;">
+          <table style="width: 100%; font-size: 0.86rem; border-collapse: collapse;">
+            <thead style="background: #f1f5f9; text-transform: uppercase; font-size: 0.74rem; color: #475569;">
+              <tr>
+                <th style="padding: 10px 14px; text-align: left;">Description</th>
+                <th style="padding: 10px 14px; text-align: right;">Amount Settled</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 12px 14px; color: #1e293b;">
+                  <strong id="receiptSheetDesc">Tuition & Instructional Fee Installment</strong>
+                  <div style="font-size: 0.74rem; color: #64748b;">Electronic NetBanking Clearing • Direct Settlement</div>
+                </td>
+                <td style="padding: 12px 14px; text-align: right; font-weight: 800; font-size: 1.1rem; color: #059669;" id="receiptSheetAmount">
+                  $300.00
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bursar Footer & Signature Stamp -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; padding-top: 14px; border-top: 1px dashed #cbd5e1;">
+          <div style="font-size: 0.72rem; color: #64748b; line-height: 1.4; max-width: 320px;">
+            This is a system-generated electronic payment receipt verified by the Apex University Bursar Office. Retain for examination clearance.
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Authorized Signatory</div>
+            <div style="font-family: serif; font-size: 1.1rem; font-style: italic; color: #1e293b; margin: 4px 0;">Office of the Bursar</div>
+            <div style="font-size: 0.68rem; color: #94a3b8;">Controller of Accounts</div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button class="pay-btn-primary" onclick="printStudentReceipt()" style="flex: 1; padding: 10px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>Print Official Receipt</span>
+          </button>
+          <button class="lms-btn-cancel" onclick="closeStudentReceiptModal()" style="border-color: #cbd5e1; color: #475569;">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Single-Page Official Resident Pass Modal -->
+  <div class="modal-overlay" id="officialResidentPassModal">
+    <div class="modal-box" style="max-width: 740px; padding: 24px; background: rgba(15, 23, 42, 0.95);">
+      <!-- Close Button -->
+      <button class="modal-close-btn" onclick="closeResidentPassModal()" aria-label="Close modal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <!-- Action Topbar -->
+      <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);">
+        <div>
+          <span class="seat-pill" style="color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.4);">AUTHENTIC HOUSING ALLOTMENT</span>
+          <span style="font-size: 0.85rem; color: #fff; margin-left: 8px; font-weight: 700;">1-Page Official Resident Document</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="pay-btn-primary" onclick="printResidentPass()" style="padding: 7px 16px; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>Print 1-Page Pass</span>
+          </button>
+          <button class="lms-btn-cancel" onclick="closeResidentPassModal()" style="padding: 6px 12px; font-size: 0.8rem;">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable 1-Page Pass Paper (Targeted directly by print media) -->
+      <div id="singlePageResidentPassContainer">
+        <div class="single-page-pass-paper" id="singlePageResidentPassPaper">
+          <!-- 1. Header Bar -->
+          <div class="pass-header-bar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <img src="./assets/images/university_logo.jpg" alt="University Crest" class="pass-crest-logo">
+              <div>
+                <div class="pass-inst-title">APEX UNIVERSITY RESIDENTIAL HOUSING</div>
+                <div class="pass-doc-title">Office of Student Living & Bursar Operations • Fall 2026</div>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <span class="pass-pill-badge" id="passDocSerial">PASS # APX-RES-2026-CQ210B</span>
+              <div style="font-size: 0.68rem; color: #64748b; margin-top: 3px;">Issued: Official Registrar</div>
+            </div>
+          </div>
+
+          <!-- 2. Student Identity & Program Strip -->
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e2e8f0; gap: 14px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <img src="./assets/images/student_avatar.jpg" alt="Student Photo" style="width: 46px; height: 46px; border-radius: 6px; border: 1px solid #cbd5e1; object-fit: cover;">
+              <div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: #0f172a;" id="passStudentName">Alex Morgan</div>
+                <div style="font-size: 0.78rem; color: #475569; font-weight: 600;" id="passStudentProgram">B.S. Computer Science & Software Systems</div>
+                <div style="font-size: 0.7rem; color: #64748b;">Department of Computer Science & Engineering</div>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div class="pass-field-label">Student ID</div>
+              <div style="font-size: 1rem; font-weight: 800; color: #0f172a; font-family: monospace;" id="passStudentId">STU-2024-8841</div>
+            </div>
+          </div>
+
+          <!-- 3. Room & Residence Placement Grid -->
+          <div class="pass-grid-section">
+            <div class="pass-info-box" style="border-left: 3px solid #6366f1;">
+              <div class="pass-field-label">Assigned Residence Hall</div>
+              <div class="pass-field-val" id="passBlockName">Curie Science Quad Residence</div>
+              <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;" id="passRoomTypeName">Double Sharing Premium AC</div>
+            </div>
+
+            <div class="pass-info-box" style="border-left: 3px solid #06b6d4;">
+              <div class="pass-field-label">Allotted Room & Bed Space</div>
+              <div class="pass-field-val" style="color: #0369a1;" id="passRoomAndBed">Room CQ-210B (Bed-1)</div>
+              <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Keycard Access: Activated</div>
+            </div>
+
+            <div class="pass-info-box" style="border-left: 3px solid #10b981;">
+              <div class="pass-field-label">Campus Dining / Meal Plan</div>
+              <div class="pass-field-val" style="font-size: 0.88rem; color: #047857;" id="passMealPlan">Vegetarian Special Dining Plan</div>
+              <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Quad Cafeteria & Community Dining Hall</div>
+            </div>
+
+            <div class="pass-info-box" style="border-left: 3px solid #f59e0b;">
+              <div class="pass-field-label">Hall Warden & Emergency Contact</div>
+              <div class="pass-field-val" style="font-size: 0.88rem;" id="passWarden">Dr. Alistair Finch</div>
+              <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;" id="passWardenContact">+1 (555) 234-8901</div>
+            </div>
+          </div>
+
+          <!-- 4. Fee & Bursar Payment Clearance Box -->
+          <div class="pass-fee-box">
+            <div>
+              <div class="pass-field-label">Accommodation & Dining Billing</div>
+              <div style="font-size: 1.15rem; font-weight: 800; color: #0f172a;" id="passFeeAmount">$1,200.00 / Term</div>
+              <div style="font-size: 0.72rem; color: #64748b;" id="passCautionDeposit">+ $200.00 Refundable Caution Deposit</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="pass-field-label" style="margin-bottom: 4px;">Bursar Clearance Status</div>
+              <div id="passClearanceStamp">
+                <span class="seat-pill" style="font-size: 0.82rem; font-weight: 800; background: #ecfdf5; border-color: #10b981; color: #047857; padding: 4px 12px;">
+                  ✅ BURSAR CLEARED & PAID
+                </span>
+              </div>
+              <div style="font-size: 0.68rem; color: #64748b; margin-top: 4px;" id="passPaymentRef">Settled via NetBanking (HDFC Bank)</div>
+            </div>
+          </div>
+
+          <!-- 5. Tamper-Proof Verification & Signatures -->
+          <div class="pass-signatures-row">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="width: 50px; height: 50px; border: 1px solid #cbd5e1; border-radius: 4px; display: flex; align-items: center; justify-content: center; background: #f8fafc;">
+                <svg width="40" height="40" fill="none" stroke="#0f172a" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-size: 0.7rem; font-weight: 800; color: #0f172a; text-transform: uppercase;">Cryptographic QR Verification</div>
+                <div style="font-size: 0.65rem; color: #64748b; font-family: monospace;" id="passSecurityHash">APEX-HOSTEL-RESIDENT-PASS-CQ210B</div>
+                <div style="font-size: 0.65rem; color: #059669; font-weight: 700;">● Official Digital Verification Match</div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 24px; text-align: right;">
+              <div>
+                <div style="font-family: serif; font-size: 0.95rem; font-style: italic; color: #334155;">Dr. Alistair Finch</div>
+                <div style="border-top: 1px solid #94a3b8; font-size: 0.65rem; color: #64748b; text-transform: uppercase; margin-top: 2px;">Residence Hall Warden</div>
+              </div>
+              <div>
+                <div style="font-family: serif; font-size: 0.95rem; font-style: italic; color: #334155;">Sarah Jenkins</div>
+                <div style="border-top: 1px solid #94a3b8; font-size: 0.65rem; color: #64748b; text-transform: uppercase; margin-top: 2px;">University Registrar & Bursar</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Compact Rules Footer (Single-Page Guarantee) -->
+          <div style="font-size: 0.66rem; color: #94a3b8; margin-top: 10px; line-height: 1.3; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 6px;">
+            Notice: Valid for Fall Semester 2026. Carry this pass for turnstile access. Non-transferable.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Syllabus PDF Viewer Modal -->
+  <div class="modal-overlay" id="syllabusPdfModal">
+    <div class="modal-box" style="max-width: 780px; padding: 24px;">
+      <!-- Modal Close Button -->
+      <button class="modal-close-btn" onclick="closeSyllabusPdfModal()" aria-label="Close modal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <!-- Header -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; padding-right: 32px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="course-code-pill" id="syllabusModalCourseCode">CS-401</span>
+            <span class="seat-pill" style="color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.3);">FALL 2026</span>
+            <span class="pdf-icon-badge">PDF DOCUMENT</span>
+          </div>
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-top: 6px;" id="syllabusModalCourseTitle">Advanced Distributed Systems</h3>
+          <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;" id="syllabusModalInstructorRow">
+            Instructor: Dr. Robert Vance • Credits: 4 Units • Turing Hall 302
+          </div>
+        </div>
+      </div>
+
+      <!-- Embedded PDF Iframe Viewer -->
+      <div style="margin: 14px 0; border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow: hidden; background: #0f172a; position: relative;">
+        <div style="background: rgba(15, 23, 42, 0.9); padding: 8px 14px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--text-muted);">
+          <span id="syllabusModalFileInfo">syllabus-cs401.pdf • 2.5 KB • Standard PDF 1.4</span>
+          <span style="color: var(--accent-emerald);">● Verified Authentic Document</span>
+        </div>
+        <iframe id="syllabusPdfIframe" src="" style="width: 100%; height: 480px; border: none; background: #ffffff;"></iframe>
+      </div>
+
+      <!-- Actions Bar -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px;">
+        <div style="font-size: 0.78rem; color: var(--text-muted);">
+          Official curriculum approved by Academic Senate • Subject to examination requirements
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <a id="syllabusModalDirectDownload" class="btn-download-pdf" href="" download style="padding: 9px 18px; font-size: 0.85rem;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Download PDF</span>
+          </a>
+          <button class="lms-btn-cancel" onclick="closeSyllabusPdfModal()">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Modules -->
+  <script src="./js/api.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
+

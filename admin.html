@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Administrator Command Center for Apex University. Configure class timetables, oversee student fee transactions, track coursework submissions, and grade student solutions.">
+  <title>Apex Portal | Admin Command Center</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/style.css">
+
+  <style>
+    /* Admin Specific Styling */
+    .admin-badge {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--accent-rose);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .admin-hero-card {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.12), rgba(99, 102, 241, 0.1));
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .admin-hero-text h2 {
+      font-size: 1.45rem;
+      color: #fff;
+    }
+
+    .admin-hero-text p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .admin-action-btn-primary {
+      background: linear-gradient(135deg, var(--accent-rose), #be123c);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(244, 63, 94, 0.4);
+      transition: all var(--transition-fast);
+    }
+
+    .admin-action-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.5);
+    }
+
+    /* Timetable Admin Control Table */
+    .timetable-admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+    }
+
+    .timetable-admin-table th {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .timetable-admin-table td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+    }
+
+    .btn-edit-slot {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: var(--primary-light);
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-edit-slot:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-delete-slot {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: var(--accent-rose);
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      margin-left: 6px;
+    }
+
+    .btn-delete-slot:hover {
+      background: var(--accent-rose);
+      color: #fff;
+    }
+
+    .admin-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 14px 0 20px;
+    }
+
+    /* Roster & Tracking Styles */
+    .roster-pill-submitted {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .roster-pill-pending {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--accent-rose);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .admin-stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .admin-stat-card .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .admin-stat-card .value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: var(--font-heading);
+    }
+
+    .admin-stat-card .sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Digital Roll Call & Attendance Styling */
+    .roll-call-btn-group {
+      display: inline-flex;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .roll-btn {
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .roll-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .roll-btn.active-present {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    }
+
+    .roll-btn.active-absent {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+    }
+
+    .roll-btn.active-late {
+      background: #f59e0b !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+    }
+
+    .roll-btn.active-excused {
+      background: #06b6d4 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+    }
+
+    .attendance-pct-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .attendance-pct-pill.good {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--accent-emerald);
+    }
+
+    .attendance-pct-pill.warning {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--accent-amber);
+    }
+
+    .attendance-pct-pill.shortage {
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: var(--accent-rose);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <img src="./assets/images/university_logo.jpg" alt="University Logo" class="brand-logo">
+          <div class="brand-text">
+            <h2>Apex Admin</h2>
+            <span>COMMAND BOARD</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-category">Administrative Control</div>
+        <a class="nav-link active" id="navAdminTimetable" onclick="switchAdminSection('timetable')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Timetable Editor</span>
+          <span class="nav-badge" style="background: var(--accent-rose);">LIVE</span>
+        </a>
+        <a class="nav-link" id="navAdminRoster" onclick="switchAdminSection('roster')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <span>Submission Tracker</span>
+          <span class="nav-badge" style="background: var(--accent-emerald);">ROSTER</span>
+        </a>
+        <a class="nav-link" id="navAdminAssignments" onclick="switchAdminSection('assignments')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span>Dispatch Assignments</span>
+        </a>
+        <a class="nav-link" id="navAdminFees" onclick="switchAdminSection('fees')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          <span>Student Fee Ledger</span>
+          <span class="nav-badge" style="background: var(--accent-amber);">BURSAR</span>
+        </a>
+        <a class="nav-link" id="navAdminHostel" onclick="switchAdminSection('hostel')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          <span>Hostel Roster</span>
+          <span class="nav-badge" style="background: var(--primary);">HOUSING</span>
+        </a>
+        <a class="nav-link" id="navAdminAttendance" onclick="switchAdminSection('attendance')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Digital Attendance</span>
+          <span class="nav-badge" style="background: var(--accent-cyan);">ROLL CALL</span>
+        </a>
+
+        <div class="nav-category">Student Gateway</div>
+        <a class="nav-link" href="/index.html">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <span>Preview Student Board →</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="student-card-mini">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem;">
+            SJ
+          </div>
+          <div class="student-card-details">
+            <div class="name">Sarah Jenkins</div>
+            <div class="id" style="color: var(--accent-rose);">ADMINISTRATOR</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <main class="main-wrapper">
+      <header class="header-topbar">
+        <div class="header-left">
+          <button class="menu-toggle-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="term-tag" style="background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.3); color: var(--accent-rose);">
+            <span class="dot" style="background: var(--accent-rose); box-shadow: 0 0 8px var(--accent-rose);"></span>
+            <span>Administrator Superuser Mode</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <a href="/index.html" class="btn-pill" style="border-color: rgba(99, 102, 241, 0.4); color: var(--primary-light);">
+            🎓 Preview Student Portal
+          </a>
+
+          <button class="theme-btn" id="themeToggleBtn" aria-label="Toggle theme">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+
+          <button class="btn-logout" onclick="handleAdminLogout()">
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="content-area">
+        <!-- Hero Banner -->
+        <div class="admin-hero-card">
+          <div class="admin-hero-text">
+            <span class="admin-badge">OFFICIAL REGISTRAR AUTHORITY</span>
+            <h2 style="margin-top: 8px;">Apex University Admin Command Center</h2>
+            <p>Full control over master class timetables, student fee transactions, and coursework submission rosters.</p>
+          </div>
+          <button class="admin-action-btn-primary" onclick="openNewSlotModal()">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>Schedule New Class Slot</span>
+          </button>
+        </div>
+
+        <!-- Section 1: Timetable Management -->
+        <div class="panel-card" id="adminTimetableSection">
+          <div class="panel-title-bar">
+            <div>
+              <h3>Timetable Management</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+                Add, reschedule, modify, or delete lecture and lab slots. Changes reflect on student portals instantly.
+              </p>
+            </div>
+            <button class="btn-pill" style="border-color: rgba(244, 63, 94, 0.3); color: var(--accent-rose);" onclick="openNewSlotModal()">
+              ➕ Add Class Slot
+            </button>
+          </div>
+
+          <!-- Day Tabs -->
+          <div class="day-selector-bar">
+            <button class="day-tab-btn active" onclick="loadAdminTimetable('Monday', this)">Monday</button>
+            <button class="day-tab-btn" onclick="loadAdminTimetable('Tuesday', this)">Tuesday</button>
+            <button class="day-tab-btn" onclick="loadAdminTimetable('Wednesday', this)">Wednesday</button>
+            <button class="day-tab-btn" onclick="loadAdminTimetable('Thursday', this)">Thursday</button>
+            <button class="day-tab-btn" onclick="loadAdminTimetable('Friday', this)">Friday</button>
+          </div>
+
+          <!-- Slots Table -->
+          <div class="data-table-wrapper">
+            <table class="timetable-admin-table">
+              <thead>
+                <tr>
+                  <th>Time Slot</th>
+                  <th>Course Code</th>
+                  <th>Course Title</th>
+                  <th>Room / Hall</th>
+                  <th>Assigned Faculty</th>
+                  <th>Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminSlotsTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading timetable slots...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Assignment Submission Tracking (Who Submitted vs Who Not) -->
+        <div class="panel-card" id="adminRosterSection" style="margin-top: 24px;">
+          <div class="panel-title-bar">
+            <div>
+              <h3>Assignment Submission Tracking & Roster</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+                Inspect which students have submitted their solutions, evaluate their work, and identify who has not submitted.
+              </p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <label style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Course Assignment:</label>
+              <select id="adminAssignmentSelector" class="pay-input" style="padding: 6px 12px; font-size: 0.85rem;" onchange="loadAssignmentRoster(this.value)">
+                <!-- Populated dynamically via JS -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Roster Analytics KPI Cards -->
+          <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+              <span class="label">Total Enrolled Students</span>
+              <span class="value" id="rosterTotalStudents">5</span>
+              <span class="sub">Registered Cohort</span>
+            </div>
+            <div class="admin-stat-card" style="border-left: 3px solid var(--accent-emerald);">
+              <span class="label" style="color: var(--accent-emerald);">✅ Submitted Solutions</span>
+              <span class="value" id="rosterSubmittedCount" style="color: var(--accent-emerald);">3</span>
+              <span class="sub" id="rosterSubmissionRate">60.0% completion</span>
+            </div>
+            <div class="admin-stat-card" style="border-left: 3px solid var(--accent-rose);">
+              <span class="label" style="color: var(--accent-rose);">❌ Pending / Not Submitted</span>
+              <span class="value" id="rosterNotSubmittedCount" style="color: var(--accent-rose);">2</span>
+              <span class="sub">Requires follow-up</span>
+            </div>
+            <div class="admin-stat-card">
+              <span class="label">Grading Status</span>
+              <span class="value" id="rosterGradedCount" style="color: var(--primary-light);">2/3</span>
+              <span class="sub">Graded Submissions</span>
+            </div>
+          </div>
+
+          <!-- Submissions View Selector Tabs -->
+          <div class="day-selector-bar" style="margin-bottom: 14px;">
+            <button class="day-tab-btn active" id="btnRosterSubmitted" onclick="switchRosterView('submitted', this)">✅ Submitted Students (<span id="tabCountSubmitted">3</span>)</button>
+            <button class="day-tab-btn" id="btnRosterNotSubmitted" onclick="switchRosterView('notSubmitted', this)">❌ Not Submitted Students (<span id="tabCountNotSubmitted">2</span>)</button>
+          </div>
+
+          <!-- Table 1: Submitted Students -->
+          <div id="submittedStudentsTableWrapper" class="data-table-wrapper">
+            <table class="timetable-admin-table">
+              <thead>
+                <tr>
+                  <th>Student Name & ID</th>
+                  <th>Program / Major</th>
+                  <th>Submission Date</th>
+                  <th>Solution Repo / Link</th>
+                  <th>Student Notes</th>
+                  <th>Current Score</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="submittedStudentsTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading submission records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table 2: Not Submitted Students -->
+          <div id="notSubmittedStudentsTableWrapper" class="data-table-wrapper" style="display: none;">
+            <table class="timetable-admin-table">
+              <thead>
+                <tr>
+                  <th>Student Name & ID</th>
+                  <th>Program / Major</th>
+                  <th>Student Email</th>
+                  <th>Assignment Due Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="notSubmittedStudentsTableBody">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading pending records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 3: Student Fee Transactions & Bursar Oversight -->
+        <div class="panel-card" id="adminFeesSection" style="margin-top: 24px;">
+          <div class="panel-title-bar">
+            <div>
+              <h3>Student Tuition Transactions & Bursar Oversight</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+                Complete university payment ledger. Audit student payments, verify receipts, and monitor outstanding receivables.
+              </p>
+            </div>
+            <button class="btn-pill" onclick="loadAdminFeeTransactions()">🔄 Refresh Ledger</button>
+          </div>
+
+          <!-- Financial KPI Metrics Cards -->
+          <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+              <span class="label">Total Tuition Billed</span>
+              <span class="value" id="valAdminTotalBilled">$24,100</span>
+              <span class="sub">Fall 2026 Academic Term</span>
+            </div>
+            <div class="admin-stat-card" style="border-left: 3px solid var(--accent-emerald);">
+              <span class="label" style="color: var(--accent-emerald);">Total Revenue Collected</span>
+              <span class="value" id="valAdminTotalCollected" style="color: var(--accent-emerald);">$17,300</span>
+              <span class="sub" id="valAdminCollectionRate">71.8% Collection Rate</span>
+            </div>
+            <div class="admin-stat-card" style="border-left: 3px solid var(--accent-amber);">
+              <span class="label" style="color: var(--accent-amber);">Outstanding Receivables</span>
+              <span class="value" id="valAdminTotalPending" style="color: var(--accent-amber);">$6,800</span>
+              <span class="sub">Due by October 15, 2026</span>
+            </div>
+            <div class="admin-stat-card">
+              <span class="label">Total Completed Transactions</span>
+              <span class="value" id="valAdminTotalTxns">6</span>
+              <span class="sub">Recorded Receipts</span>
+            </div>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div style="display: flex; gap: 12px; margin: 18px 0; flex-wrap: wrap;">
+            <input type="text" id="feeSearchInput" class="pay-input" style="flex: 1; min-width: 240px;" placeholder="Search by student name, ID, receipt number, or transaction ID..." oninput="filterAdminFeeTransactions()">
+            <select id="feeStatusFilter" class="pay-input" style="width: 180px;" onchange="filterAdminFeeTransactions()">
+              <option value="">All Transactions</option>
+              <option value="SUCCESS">Status: SUCCESS</option>
+              <option value="PENDING">Status: PENDING</option>
+            </select>
+          </div>
+
+          <!-- Transactions Ledger Table -->
+          <div class="data-table-wrapper">
+            <table class="timetable-admin-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Receipt #</th>
+                  <th>Transaction ID</th>
+                  <th>Amount</th>
+                  <th>Payment Method</th>
+                  <th>Date & Time</th>
+                  <th>Status</th>
+                  <th>Balance Left</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminFeesTableBody">
+                <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Loading fee transactions...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 4: Assignment Dispatcher Section -->
+        <div class="panel-card" id="adminAssignmentsSection" style="margin-top: 24px;">
+          <div class="panel-title-bar">
+            <div>
+              <h3>Dispatch New Assignment to Students</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+                Publish new problem sets, labs, and projects directly to the student portal.
+              </p>
+            </div>
+          </div>
+
+          <form id="newAssignmentForm" onsubmit="handleCreateAssignment(event)">
+            <div class="admin-form-grid">
+              <div class="form-group">
+                <label>Course Code</label>
+                <select id="asgCourseCode" class="pay-input" style="width: 100%;">
+                  <option value="CS-401">CS-401 (Advanced Distributed Systems)</option>
+                  <option value="CS-432">CS-432 (AI & Deep Learning)</option>
+                  <option value="CS-380">CS-380 (Database Internals)</option>
+                  <option value="SWE-415">SWE-415 (Cloud Computing)</option>
+                  <option value="MATH-310">MATH-310 (Applied Linear Algebra)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Assignment Title</label>
+                <input type="text" id="asgTitle" class="pay-input" style="width: 100%;" placeholder="e.g. Paxos Consensus Simulation" required>
+              </div>
+
+              <div class="form-group">
+                <label>Due Date & Time</label>
+                <input type="text" id="asgDueDate" class="pay-input" style="width: 100%;" placeholder="e.g. Oct 25, 2026 11:59 PM" required>
+              </div>
+
+              <div class="form-group">
+                <label>Max Points</label>
+                <input type="number" id="asgPoints" class="pay-input" style="width: 100%;" value="100">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 18px;">
+              <label>Assignment Description & Instructions</label>
+              <textarea id="asgDescription" class="pay-input" style="width: 100%; min-height: 80px;" placeholder="Provide laboratory requirements, starter code repo, and rubric..."></textarea>
+            </div>
+
+            <button type="submit" class="admin-action-btn-primary">
+              <span>Publish Assignment to Students</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Section 5: Campus Hostel Accommodation & Housing Fee Roster -->
+        <div class="panel-card" id="adminHostelSection" style="margin-top: 24px;">
+          <div class="panel-title-bar">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 1.25rem;">🏢</span>
+                <h3 style="margin: 0;">Campus Residence & Hostel Accommodation Roster</h3>
+              </div>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+                Audit student housing bookings, track room allocations, inspect dining plans, and monitor bursar hostel fee clearance.
+              </p>
+            </div>
+            <button class="btn-pill" onclick="loadAdminHostelRoster()">🔄 Refresh Hostel Roster</button>
+          </div>
+
+          <!-- Housing KPI Cards -->
+          <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+              <span class="label">Total Allocated Residents</span>
+              <span class="value" id="valAdminHostelResidents">0</span>
+              <span class="sub" id="valAdminHostelOccupancy">88.4% Campus Occupancy</span>
+            </div>
+            <div class="admin-stat-card" style="border-left: 3px solid var(--accent-emerald);">
+              <span class="label" style="color: var(--accent-emerald);">Total Hostel Revenue</span>
+              <span class="value" id="valAdminHostelRevenue" style="color: var(--accent-emerald);">$0</span>
+              <span class="sub">Fall 2026 Housing Billings</span>
+            </div>
+            <div class="admin-stat-card" style="border-left: 3px solid var(--primary-light);">
+              <span class="label" style="color: var(--primary-light);">Cleared / Paid Housing</span>
+              <span class="value" id="valAdminHostelPaid" style="color: var(--primary-light);">0</span>
+              <span class="sub">Bursar Cleared</span>
+            </div>
+            <div class="admin-stat-card" style="border-left: 3px solid var(--accent-amber);">
+              <span class="label" style="color: var(--accent-amber);">Pending Housing Fees</span>
+              <span class="value" id="valAdminHostelPending" style="color: var(--accent-amber);">0</span>
+              <span class="sub">Due by October 15, 2026</span>
+            </div>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div style="display: flex; gap: 12px; margin: 18px 0; flex-wrap: wrap;">
+            <input type="text" id="hostelSearchInput" class="pay-input" style="flex: 1; min-width: 240px;" placeholder="Search resident by student name, ID, room (e.g. CQ-210), or block..." oninput="filterAdminHostelRoster()">
+            <select id="hostelStatusFilter" class="pay-input" style="width: 170px;" onchange="filterAdminHostelRoster()">
+              <option value="">All Fee Statuses</option>
+              <option value="PAID">Fee Status: PAID</option>
+              <option value="PENDING">Fee Status: PENDING</option>
+            </select>
+            <select id="hostelBlockFilter" class="pay-input" style="width: 210px;" onchange="filterAdminHostelRoster()">
+              <option value="">All Residence Blocks</option>
+              <option value="block_curie">Curie Science Quad</option>
+              <option value="block_turing">Turing International</option>
+              <option value="block_newton">Newton Tower Hall</option>
+              <option value="block_babbage">Babbage Economy</option>
+            </select>
+          </div>
+
+          <!-- Hostel Roster Table -->
+          <div class="data-table-wrapper">
+            <table class="timetable-admin-table">
+              <thead>
+                <tr>
+                  <th>Student Resident</th>
+                  <th>Program / Major</th>
+                  <th>Residence Block</th>
+                  <th>Room & Bed</th>
+                  <th>Room Type</th>
+                  <th>Meal Plan</th>
+                  <th>Hostel Fee</th>
+                  <th>Fee Clearance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminHostelTableBody">
+                <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Loading hostel roster...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 6: Teacher Digital Roll-Call & Attendance Register -->
+        <div class="panel-card" id="adminAttendanceSection">
+          <div class="panel-title-bar">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="seat-pill" style="color: var(--accent-cyan); border-color: rgba(6, 182, 212, 0.4); font-weight: 700;">
+                  TEACHER DIGITAL ROLL CALL
+                </span>
+                <span style="font-size: 0.78rem; color: var(--accent-emerald); font-weight: 600;">● Live Academic Sync</span>
+              </div>
+              <h3 style="margin-top: 6px;">Course Digital Attendance Register</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+                Instructors and administrative faculty can mark session attendance, monitor student shortages (&lt; 75%), record lecture topics, and publish digital roll calls.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-pill" onclick="openAttendanceSessionsModal()" style="font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px;">
+                <span>📜 Session History Log</span>
+              </button>
+              <button class="admin-action-btn-primary" onclick="submitDigitalAttendance()" id="btnSubmitAttendance" style="padding: 8px 18px; font-size: 0.84rem;">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <span>Save & Submit Attendance</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Analytics Metric Cards -->
+          <div class="admin-stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 20px;">
+            <div class="admin-stat-card">
+              <div class="title">Active Enrolled Cohort</div>
+              <div class="val" style="color: var(--primary-light);" id="attCardEnrolledCount">5</div>
+              <div class="sub">Students registered in course</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="title">Today's Roll Call Status</div>
+              <div class="val" style="color: var(--accent-emerald);" id="attCardPresentCount">5 / 5</div>
+              <div class="sub" id="attCardPresentPercent">100% Present Marked</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="title">Absent / Excused</div>
+              <div class="val" style="color: var(--accent-rose);" id="attCardAbsentCount">0</div>
+              <div class="sub">Marked absent today</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="title">Attendance Shortage Alert</div>
+              <div class="val" style="color: var(--accent-amber);" id="attCardShortageCount">0</div>
+              <div class="sub">Students below 75% threshold</div>
+            </div>
+          </div>
+
+          <!-- Session Configuration Filter Bar -->
+          <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
+            <div style="display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 2fr; gap: 14px; align-items: flex-end;">
+              <div>
+                <label style="display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">
+                  1. Select Subject / Course
+                </label>
+                <select id="attendanceCourseSelect" class="pay-input" style="width: 100%; padding: 9px 12px;" onchange="onAttendanceCourseChange()">
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+
+              <div>
+                <label style="display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">
+                  2. Session Date
+                </label>
+                <input type="date" id="attendanceSessionDate" class="pay-input" style="width: 100%; padding: 8px 12px;">
+              </div>
+
+              <div>
+                <label style="display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">
+                  3. Lecture Slot / Period
+                </label>
+                <select id="attendanceSessionSlot" class="pay-input" style="width: 100%; padding: 9px 12px;">
+                  <option value="10:00 AM - 11:30 AM">10:00 AM - 11:30 AM (Morning Slot)</option>
+                  <option value="01:00 PM - 02:30 PM">01:00 PM - 02:30 PM (Afternoon Slot)</option>
+                  <option value="02:00 PM - 03:30 PM">02:00 PM - 03:30 PM (Mid-Day Slot)</option>
+                  <option value="03:30 PM - 05:00 PM">03:30 PM - 05:00 PM (Lab Slot)</option>
+                  <option value="09:00 AM - 12:00 PM">09:00 AM - 12:00 PM (Extended Workshop)</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">
+                  4. Lecture Topic / Agenda
+                </label>
+                <input type="text" id="attendanceSessionTopic" class="pay-input" style="width: 100%; padding: 9px 12px;" placeholder="e.g. Distributed Consensus & Raft Elections">
+              </div>
+            </div>
+
+            <!-- Quick Batch Marking Controls -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 10px;">
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Quick Actions:</span>
+                <button type="button" class="btn-pill" onclick="markAllAttendance('PRESENT')" style="font-size: 0.76rem; border-color: rgba(16, 185, 129, 0.4); color: var(--accent-emerald);">
+                  ✅ Mark All Present
+                </button>
+                <button type="button" class="btn-pill" onclick="markAllAttendance('ABSENT')" style="font-size: 0.76rem; border-color: rgba(244, 63, 94, 0.4); color: var(--accent-rose);">
+                  ❌ Mark All Absent
+                </button>
+                <button type="button" class="btn-pill" onclick="markAllAttendance('LATE')" style="font-size: 0.76rem; border-color: rgba(245, 158, 11, 0.4); color: var(--accent-amber);">
+                  ⏰ Mark All Late
+                </button>
+                <button type="button" class="btn-pill" onclick="openAddStudentAttendanceModal()" id="btnOpenAddStudentAttendance" style="font-size: 0.76rem; border-color: rgba(99, 102, 241, 0.5); color: var(--primary-light); background: rgba(99, 102, 241, 0.14); font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                  <span>+ Add Student to Roster</span>
+                </button>
+              </div>
+
+              <div id="attendanceCourseMetaTag" style="font-size: 0.8rem; color: var(--text-muted);">
+                <!-- Dynamic Instructor & Location info -->
+              </div>
+            </div>
+
+            <!-- Quick Inline Student Enrollment Bar -->
+            <div style="display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 10px 14px; background: rgba(99, 102, 241, 0.08); border: 1px dashed rgba(99, 102, 241, 0.35); border-radius: var(--radius-sm); flex-wrap: wrap;">
+              <span style="font-size: 0.76rem; font-weight: 700; color: var(--primary-light); text-transform: uppercase; display: inline-flex; align-items: center; gap: 5px;">
+                ⚡ Quick Add:
+              </span>
+              <input type="text" id="quickAddStudentName" class="pay-input" style="padding: 7px 12px; font-size: 0.8rem; width: 220px;" placeholder="Student Full Name...">
+              <input type="text" id="quickAddStudentId" class="pay-input" style="padding: 7px 12px; font-size: 0.8rem; width: 140px;" placeholder="ID (optional)">
+              <select id="quickAddStudentProgram" class="pay-input" style="padding: 7px 10px; font-size: 0.8rem; width: 200px;">
+                <option value="B.S. Computer Science">B.S. Computer Science</option>
+                <option value="B.S. Artificial Intelligence">B.S. Artificial Intelligence</option>
+                <option value="B.S. Computer Engineering">B.S. Computer Engineering</option>
+                <option value="B.S. Data Science">B.S. Data Science</option>
+                <option value="B.S. Software Systems">B.S. Software Systems</option>
+                <option value="B.S. Cybersecurity & Networks">B.S. Cybersecurity</option>
+              </select>
+              <button type="button" class="admin-action-btn-primary" onclick="quickAddStudentInline()" id="btnQuickAddInline" style="padding: 7px 16px; font-size: 0.78rem;">
+                <span>➕ Add to Roster</span>
+              </button>
+              <span style="font-size: 0.74rem; color: var(--text-muted);">or click <strong>"+ Add Student to Roster"</strong> above for directory selection modal</span>
+            </div>
+          </div>
+
+          <!-- Roll Call Roster Table -->
+          <div class="data-table-wrapper">
+            <table class="timetable-admin-table" id="adminAttendanceTable">
+              <thead>
+                <tr>
+                  <th style="width: 250px;">Enrolled Student</th>
+                  <th>Degree Program</th>
+                  <th>Total Classes</th>
+                  <th>Cumulative Attendance</th>
+                  <th style="min-width: 260px;">Digital Roll Call (Select Status)</th>
+                  <th>Teacher Remarks / Excuse Note</th>
+                  <th style="width: 80px; text-align: center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminAttendanceTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">Loading attendance roster...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bottom Submit Bar -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 12px;">
+            <div style="font-size: 0.82rem; color: var(--text-muted);">
+              Notice: Submitting records will immediately recalculate each student's semester attendance percentage and post any required shortage warnings.
+            </div>
+            <button class="admin-action-btn-primary" onclick="submitDigitalAttendance()" style="padding: 10px 24px;">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              <span>Confirm & Post Digital Roll Call</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit / Add Timetable Slot Modal -->
+  <div class="modal-overlay" id="slotEditorModal">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeSlotModal()" aria-label="Close">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 4px;" id="modalSlotTitle">Edit Class Slot</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Configure course, timings, lecture hall, and assigned faculty.</p>
+
+      <form id="slotForm" onsubmit="handleSaveSlot(event)" style="margin-top: 18px;">
+        <input type="hidden" id="modalSlotId">
+
+        <div class="admin-form-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
+          <div class="form-group">
+            <label>Day of Week</label>
+            <select id="modalDay" class="pay-input" style="width: 100%;">
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Time Interval</label>
+            <input type="text" id="modalTime" class="pay-input" style="width: 100%;" placeholder="e.g. 10:00 AM - 11:30 AM" required>
+          </div>
+        </div>
+
+        <div class="admin-form-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
+          <div class="form-group">
+            <label>Course Code</label>
+            <input type="text" id="modalCourseCode" class="pay-input" style="width: 100%;" placeholder="e.g. CS-401" required>
+          </div>
+
+          <div class="form-group">
+            <label>Course Title</label>
+            <input type="text" id="modalCourseTitle" class="pay-input" style="width: 100%;" placeholder="e.g. Advanced Distributed Systems" required>
+          </div>
+        </div>
+
+        <div class="admin-form-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
+          <div class="form-group">
+            <label>Lecture Room / Hall</label>
+            <input type="text" id="modalRoom" class="pay-input" style="width: 100%;" placeholder="e.g. Turing Hall 302" required>
+          </div>
+
+          <div class="form-group">
+            <label>Assigned Faculty</label>
+            <input type="text" id="modalFaculty" class="pay-input" style="width: 100%;" placeholder="e.g. Dr. Robert Vance" required>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label>Class Slot Type</label>
+          <select id="modalType" class="pay-input" style="width: 100%;">
+            <option value="Lecture">Lecture</option>
+            <option value="Lab">Lab Practicum</option>
+            <option value="Seminar">Seminar</option>
+            <option value="Studio">Studio / Workshop</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="submit" class="admin-action-btn-primary" style="flex: 1;">Save to Official Timetable</button>
+          <button type="button" class="btn-pill" onclick="closeSlotModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Grading & Feedback Modal -->
+  <div class="modal-overlay" id="gradingModal">
+    <div class="modal-box" style="max-width: 520px;">
+      <button class="modal-close-btn" onclick="closeGradingModal()" aria-label="Close">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 4px;" id="gradingModalTitle">Grade Student Submission</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted);" id="gradingModalSubtitle">Candidate: Alex Morgan (STU-2024-8841)</p>
+
+      <form id="gradingForm" onsubmit="handleSaveGrade(event)" style="margin-top: 18px;">
+        <input type="hidden" id="gradingAsgId">
+        <input type="hidden" id="gradingStudentId">
+
+        <!-- Candidate Submitted Solutions Preview -->
+        <div id="gradingSubmissionPreview" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px;">
+          <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">Candidate Solution & Attached Files</div>
+          <div id="gradingFilesList" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px;"></div>
+          <div id="gradingNotesPreview" style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Assigned Score / Marks</label>
+          <input type="text" id="gradeScoreInput" class="pay-input" style="width: 100%; margin-top: 4px;" placeholder="e.g. 96/100 or A" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Faculty Feedback & Evaluator Remarks</label>
+          <textarea id="gradeFeedbackInput" class="pay-input" style="width: 100%; min-height: 90px; margin-top: 4px;" placeholder="Leave constructive comments, code review notes, or evaluation feedback..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="submit" class="admin-action-btn-primary" style="flex: 1;">Save & Publish Grade</button>
+          <button type="button" class="btn-pill" onclick="closeGradingModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Receipt View Modal -->
+  <div class="modal-overlay" id="adminReceiptModal">
+    <div class="modal-box" style="max-width: 540px;">
+      <button class="modal-close-btn" onclick="closeReceiptModal()" aria-label="Close">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div style="text-align: center; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 16px; margin-bottom: 16px;">
+        <span class="seat-pill" style="color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.4);">OFFICIAL BURSAR RECEIPT</span>
+        <h3 style="font-size: 1.3rem; margin-top: 8px;">Apex University Office of the Bursar</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Institutional Tuition Collection & Verification</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.85rem; margin-bottom: 18px;">
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.76rem; text-transform: uppercase;">Receipt Number</span>
+          <div style="font-weight: 700;" id="receiptModalNo">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.76rem; text-transform: uppercase;">Transaction ID</span>
+          <div style="font-weight: 700; font-family: monospace;" id="receiptModalTxnId">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.76rem; text-transform: uppercase;">Student Candidate</span>
+          <div style="font-weight: 700;" id="receiptModalStudent">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.76rem; text-transform: uppercase;">Payment Date</span>
+          <div style="font-weight: 700;" id="receiptModalDate">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.76rem; text-transform: uppercase;">Payment Method</span>
+          <div style="font-weight: 700;" id="receiptModalMethod">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.76rem; text-transform: uppercase;">Settlement Status</span>
+          <div style="color: var(--accent-emerald); font-weight: 800;" id="receiptModalStatus">SUCCESS</div>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-surface); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <span style="font-weight: 700;">Total Amount Paid</span>
+        <span style="font-size: 1.4rem; font-weight: 800; color: var(--accent-emerald);" id="receiptModalAmount">$0.00</span>
+      </div>
+
+      <button class="pay-btn-primary" style="width: 100%;" onclick="window.print()">🖨️ Print Formal Receipt</button>
+    </div>
+  </div>
+
+  <!-- Campus Housing Resident Details Modal -->
+  <div class="modal-overlay" id="adminHostelResidentModal">
+    <div class="modal-box" style="max-width: 580px;">
+      <button class="modal-close-btn" onclick="closeHostelResidentModal()" aria-label="Close">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div style="text-align: center; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 16px; margin-bottom: 16px;">
+        <span class="seat-pill" style="color: var(--primary-light); border-color: rgba(99, 102, 241, 0.4);">CAMPUS RESIDENT ALLOTMENT DOSSIER</span>
+        <h3 style="font-size: 1.3rem; margin-top: 8px;" id="residentModalBlockName">Curie Science Quad Residence</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">University Housing Authority & Residential Life</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 0.85rem; margin-bottom: 18px;">
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">Resident Student</span>
+          <div style="font-weight: 700;" id="residentModalStudent">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">Student ID</span>
+          <div style="font-weight: 700; font-family: monospace;" id="residentModalStudentId">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">Room & Bed</span>
+          <div style="font-weight: 700; color: var(--accent-cyan);" id="residentModalRoomBed">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">Room Category</span>
+          <div style="font-weight: 700;" id="residentModalRoomType">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">Dining Plan</span>
+          <div style="font-weight: 700; color: var(--accent-emerald);" id="residentModalMealPlan">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">Fee Clearance Status</span>
+          <div style="font-weight: 800;" id="residentModalFeeStatus">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">Hall Warden</span>
+          <div style="font-weight: 700;" id="residentModalWarden">—</div>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase;">Warden Contact</span>
+          <div style="font-weight: 600;" id="residentModalWardenContact">—</div>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-surface); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Term Housing Fee</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: var(--accent-amber);" id="residentModalFeeAmount">$0.00</div>
+        </div>
+        <div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Account Outstanding</div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: #fff;" id="residentModalPendingAmount">$0.00</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button class="pay-btn-primary" style="flex: 1;" onclick="window.print()">🖨️ Print Housing Dossier</button>
+        <button class="btn-pill" style="border-color: var(--border-subtle);" onclick="closeHostelResidentModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance Sessions History Modal -->
+  <div class="modal-overlay" id="adminAttendanceSessionsModal">
+    <div class="modal-box" style="max-width: 820px;">
+      <button class="modal-close-btn" onclick="closeAttendanceSessionsModal()" aria-label="Close">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);">
+        <div>
+          <span class="seat-pill" style="color: var(--accent-cyan); border-color: rgba(6, 182, 212, 0.4);">ACADEMIC AUDIT TRAIL</span>
+          <h3 style="font-size: 1.3rem; margin-top: 6px;" id="sessionsModalTitle">Past Attendance Sessions Log</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Comprehensive log of roll calls, attendance percentages, and lecture topics recorded by faculty.</p>
+        </div>
+        <button class="btn-pill" onclick="closeAttendanceSessionsModal()" style="font-size: 0.8rem;">✕ Close</button>
+      </div>
+
+      <div class="data-table-wrapper" style="max-height: 440px; overflow-y: auto;">
+        <table class="timetable-admin-table">
+          <thead>
+            <tr>
+              <th>Date & Slot</th>
+              <th>Course</th>
+              <th>Topic / Curriculum Unit</th>
+              <th>Present / Total</th>
+              <th>Attendance %</th>
+              <th>Recorded By</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceSessionsModalTableBody">
+            <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">Loading sessions history...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Student to Course Attendance Roster Modal -->
+  <div class="modal-overlay" id="adminAddStudentAttendanceModal">
+    <div class="modal-box" style="max-width: 560px;">
+      <button class="modal-close-btn" onclick="closeAddStudentAttendanceModal()" aria-label="Close">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+        <span class="seat-pill" style="color: var(--primary-light); border-color: rgba(99, 102, 241, 0.4); font-weight: 700;">
+          COURSE ATTENDANCE ENROLLMENT
+        </span>
+      </div>
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 4px;" id="addStudentModalTitle">
+        Add Student to Attendance Roster
+      </h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;" id="addStudentModalSubtitle">
+        Enroll or add a student into the digital attendance roll call for this subject.
+      </p>
+
+      <!-- Mode Selector Tabs -->
+      <div style="display: flex; gap: 8px; margin-bottom: 16px; background: var(--bg-surface); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <button type="button" id="tabPickDirectoryStudent" class="btn-pill" onclick="switchAddStudentMode('directory')" style="flex: 1; text-align: center; font-size: 0.78rem; background: var(--primary-base); color: #fff; border-color: transparent;">
+          📋 Select from University Directory
+        </button>
+        <button type="button" id="tabEnterCustomStudent" class="btn-pill" onclick="switchAddStudentMode('custom')" style="flex: 1; text-align: center; font-size: 0.78rem; background: transparent; color: var(--text-muted); border-color: transparent;">
+          ✍️ Register New / Audit Student
+        </button>
+      </div>
+
+      <form id="addStudentAttendanceForm" onsubmit="handleAddStudentToAttendance(event)">
+        <!-- Directory Quick Pick Section -->
+        <div id="sectionDirectoryPick" style="margin-bottom: 14px;">
+          <label style="display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">
+            Choose Registered University Student
+          </label>
+          <select id="selectAvailableStudent" class="pay-input" style="width: 100%; padding: 9px 12px;" onchange="onSelectAvailableStudentChange()">
+            <option value="">-- Choose student from directory --</option>
+          </select>
+        </div>
+
+        <!-- Student Form Inputs -->
+        <div class="admin-form-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
+          <div class="form-group">
+            <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Full Student Name *</label>
+            <input type="text" id="addStuName" class="pay-input" style="width: 100%; margin-top: 4px;" placeholder="e.g. Liam Gallagher" required>
+          </div>
+          <div class="form-group">
+            <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Student ID / Roll No</label>
+            <input type="text" id="addStuId" class="pay-input" style="width: 100%; margin-top: 4px;" placeholder="e.g. STU-2024-4418">
+          </div>
+        </div>
+
+        <div class="admin-form-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
+          <div class="form-group">
+            <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Degree Program / Major</label>
+            <input type="text" id="addStuProgram" class="pay-input" style="width: 100%; margin-top: 4px;" placeholder="e.g. B.S. Computer Science" value="B.S. Computer Science">
+          </div>
+          <div class="form-group">
+            <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Institutional Email</label>
+            <input type="email" id="addStuEmail" class="pay-input" style="width: 100%; margin-top: 4px;" placeholder="e.g. student@university.edu">
+          </div>
+        </div>
+
+        <div class="admin-form-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 16px;">
+          <div class="form-group">
+            <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Prior Lectures Attended</label>
+            <input type="number" id="addStuAttended" class="pay-input" style="width: 100%; margin-top: 4px;" min="0" placeholder="e.g. 28">
+          </div>
+          <div class="form-group">
+            <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Total Lectures Held</label>
+            <input type="number" id="addStuTotal" class="pay-input" style="width: 100%; margin-top: 4px;" min="0" placeholder="e.g. 32">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Enrollment / Audit Note (Optional)</label>
+          <input type="text" id="addStuNotes" class="pay-input" style="width: 100%; margin-top: 4px;" placeholder="e.g. Cross-department elective, transfer enrollment, or audit">
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="submit" class="admin-action-btn-primary" style="flex: 1;" id="btnAddStudentSubmit">
+            <span>Add Student to Roll Call</span>
+          </button>
+          <button type="button" class="btn-pill" onclick="closeAddStudentAttendanceModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- API SDK Script -->
+  <script src="./js/api.js"></script>
+  <script>
+    // Ensure this admin page strictly operates with dedicated Admin token storage
+    window.apiClient.setStorageKey('portal_admin_token');
+
+    let currentAdminDay = 'Monday';
+    let cachedWeeklySchedule = {};
+    let cachedAllFeeTransactions = [];
+    let cachedTransactionsMap = {};
+    let cachedRosterData = null;
+    let cachedSubmittedMap = {};
+    let cachedHostelAllocations = [];
+    let cachedHostelBlocks = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await ensureAdminAuthenticated();
+      await refreshAdminSchedule();
+      await initAssignmentRosterModule();
+      await loadAdminFeeTransactions();
+      await loadAdminHostelRoster();
+      await initAdminAttendanceModule();
+    });
+
+    async function ensureAdminAuthenticated() {
+      const token = window.apiClient.getToken();
+      if (token) {
+        try {
+          const meRes = await window.apiClient.getMe();
+          if (meRes.data?.user?.role === 'ADMIN') {
+            localStorage.setItem('portal_admin_user', JSON.stringify(meRes.data.user));
+            return meRes.data.user;
+          }
+        } catch (e) {
+          // Token expired or non-admin token; proceed to re-authenticate
+        }
+      }
+
+      // Auto-authenticate as Administrator
+      try {
+        const res = await window.apiClient.login('registrar@university.edu', 'adminPass123');
+        localStorage.setItem('portal_admin_user', JSON.stringify(res.user));
+        return res.user;
+      } catch (err) {
+        console.error('Admin auto-login failed:', err);
+      }
+    }
+
+    // ==========================================
+    // 1. Timetable Reconfiguration
+    // ==========================================
+    async function refreshAdminSchedule() {
+      try {
+        const res = await window.apiClient.getSchedule();
+        cachedWeeklySchedule = res.data.fullWeeklyTimetable || {};
+        loadAdminTimetable(currentAdminDay);
+      } catch (err) {
+        console.error('Error loading schedule:', err);
+      }
+    }
+
+    function loadAdminTimetable(day, btnEl) {
+      currentAdminDay = day;
+      if (btnEl) {
+        document.querySelectorAll('#adminTimetableSection .day-tab-btn').forEach((b) => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+
+      const tbody = document.getElementById('adminSlotsTableBody');
+      const slots = cachedWeeklySchedule[day] || [];
+
+      if (slots.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">No class slots scheduled on ${day}. Click "Schedule New Class Slot" to add one.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = slots
+        .map(
+          (s) => `
+        <tr>
+          <td><strong>${s.time}</strong></td>
+          <td><span class="course-code-pill">${s.courseCode}</span></td>
+          <td>${s.courseName}</td>
+          <td><span class="slot-room-pill">${s.room}</span></td>
+          <td>${s.faculty}</td>
+          <td><span class="seat-pill">${s.type}</span></td>
+          <td>
+            <button class="btn-edit-slot" onclick='openEditSlotModal(${JSON.stringify(s)})'>✏️ Edit</button>
+            <button class="btn-delete-slot" onclick="handleDeleteSlot('${s.id}')">🗑️ Delete</button>
+          </td>
+        </tr>
+      `
+        )
+        .join('');
+    }
+
+    function openNewSlotModal() {
+      document.getElementById('modalSlotTitle').textContent = 'Schedule New Class Slot';
+      document.getElementById('modalSlotId').value = '';
+      document.getElementById('modalDay').value = currentAdminDay;
+      document.getElementById('modalTime').value = '10:00 AM - 11:30 AM';
+      document.getElementById('modalCourseCode').value = 'CS-401';
+      document.getElementById('modalCourseTitle').value = 'Advanced Distributed Systems';
+      document.getElementById('modalRoom').value = 'Turing Hall 302';
+      document.getElementById('modalFaculty').value = 'Dr. Robert Vance';
+      document.getElementById('modalType').value = 'Lecture';
+      document.getElementById('slotEditorModal').classList.add('active');
+    }
+
+    function openEditSlotModal(slot) {
+      document.getElementById('modalSlotTitle').textContent = `Edit Slot: ${slot.courseCode}`;
+      document.getElementById('modalSlotId').value = slot.id;
+      document.getElementById('modalDay').value = currentAdminDay;
+      document.getElementById('modalTime').value = slot.time;
+      document.getElementById('modalCourseCode').value = slot.courseCode;
+      document.getElementById('modalCourseTitle').value = slot.courseName;
+      document.getElementById('modalRoom').value = slot.room;
+      document.getElementById('modalFaculty').value = slot.faculty;
+      document.getElementById('modalType').value = slot.type;
+      document.getElementById('slotEditorModal').classList.add('active');
+    }
+
+    function closeSlotModal() {
+      document.getElementById('slotEditorModal').classList.remove('active');
+    }
+
+    async function handleSaveSlot(e) {
+      e.preventDefault();
+      const slotId = document.getElementById('modalSlotId').value;
+      const day = document.getElementById('modalDay').value;
+      const slotData = {
+        day: day,
+        targetDay: day,
+        time: document.getElementById('modalTime').value.trim(),
+        courseCode: document.getElementById('modalCourseCode').value.trim(),
+        courseName: document.getElementById('modalCourseTitle').value.trim(),
+        room: document.getElementById('modalRoom').value.trim(),
+        faculty: document.getElementById('modalFaculty').value.trim(),
+        type: document.getElementById('modalType').value,
+      };
+
+      try {
+        if (slotId) {
+          await window.apiClient.updateTimetableSlot(slotId, slotData);
+          showToast(`Updated class slot ${slotData.courseCode} on ${day}!`);
+        } else {
+          await window.apiClient.addTimetableSlot(slotData);
+          showToast(`Scheduled new class ${slotData.courseCode} on ${day}!`);
+        }
+        closeSlotModal();
+        await refreshAdminSchedule();
+      } catch (err) {
+        showToast(err.message || 'Operation failed', 'error');
+      }
+    }
+
+    async function handleDeleteSlot(slotId) {
+      if (!confirm('Are you sure you want to remove this class from the official timetable?')) return;
+      try {
+        await window.apiClient.deleteTimetableSlot(slotId);
+        showToast('Class slot removed from schedule');
+        await refreshAdminSchedule();
+      } catch (err) {
+        showToast(err.message || 'Failed to delete slot', 'error');
+      }
+    }
+
+    // ==========================================
+    // 2. Assignment Submission Roster Tracking
+    // ==========================================
+    async function initAssignmentRosterModule() {
+      try {
+        const res = await window.apiClient.getAssignments();
+        const selector = document.getElementById('adminAssignmentSelector');
+        if (!selector) return;
+
+        const assignments = res.data.assignments || [];
+        selector.innerHTML = assignments
+          .map((a) => `<option value="${a.id}">${a.courseCode}: ${a.title}</option>`)
+          .join('');
+
+        if (assignments.length > 0) {
+          await loadAssignmentRoster(assignments[0].id);
+        }
+      } catch (err) {
+        console.error('Error loading assignments selector:', err);
+      }
+    }
+
+    async function loadAssignmentRoster(assignmentId) {
+      try {
+        const res = await window.apiClient.getAssignmentRoster(assignmentId);
+        cachedRosterData = res.data;
+
+        // KPI stats
+        document.getElementById('rosterTotalStudents').textContent = cachedRosterData.summary.totalStudents;
+        document.getElementById('rosterSubmittedCount').textContent = cachedRosterData.summary.submittedCount;
+        document.getElementById('rosterSubmissionRate').textContent = `${cachedRosterData.summary.submissionRate} completion`;
+        document.getElementById('rosterNotSubmittedCount').textContent = cachedRosterData.summary.notSubmittedCount;
+
+        const gradedCount = (cachedRosterData.submitted || []).filter((s) => s.isGraded).length;
+        document.getElementById('rosterGradedCount').textContent = `${gradedCount}/${cachedRosterData.summary.submittedCount}`;
+
+        document.getElementById('tabCountSubmitted').textContent = cachedRosterData.summary.submittedCount;
+        document.getElementById('tabCountNotSubmitted').textContent = cachedRosterData.summary.notSubmittedCount;
+
+        renderRosterTables();
+      } catch (err) {
+        showToast(err.message || 'Failed to load assignment roster', 'error');
+      }
+    }
+
+    function renderRosterTables() {
+      if (!cachedRosterData) return;
+
+      cachedSubmittedMap = {};
+
+      // 1. Submitted Table
+      const subBody = document.getElementById('submittedStudentsTableBody');
+      const submitted = cachedRosterData.submitted || [];
+
+      if (submitted.length === 0) {
+        subBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 20px;">No students have submitted this assignment yet.</td></tr>';
+      } else {
+        subBody.innerHTML = submitted
+          .map((s) => {
+            cachedSubmittedMap[s.studentId] = s;
+            return `
+          <tr>
+            <td>
+              <strong>${s.studentName}</strong>
+              <div style="font-size: 0.74rem; color: var(--text-muted); font-family: monospace;">${s.studentId}</div>
+            </td>
+            <td>${s.program}</td>
+            <td>${s.submissionDate}</td>
+            <td>
+              ${
+                s.repositoryUrl
+                  ? `<a href="${s.repositoryUrl}" target="_blank" style="color: var(--primary-light); text-decoration: underline; font-size: 0.8rem; display: block; margin-bottom: 4px;">Open Repo ↗</a>`
+                  : ''
+              }
+              ${
+                s.files && s.files.length > 0
+                  ? `<div style="display: flex; flex-direction: column; gap: 3px;">
+                      ${s.files
+                        .map(
+                          (f) => `
+                        <a href="${f.fileUrl}" target="_blank" download="${f.fileName}" class="seat-pill" style="font-size: 0.7rem; text-decoration: none; padding: 2px 6px; display: inline-flex; align-items: center; gap: 3px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="Download ${f.fileName}">
+                          📄 ${f.fileName}
+                        </a>
+                      `
+                        )
+                        .join('')}
+                    </div>`
+                  : (!s.repositoryUrl ? '<span style="color: var(--text-muted);">None</span>' : '')
+              }
+            </td>
+            <td><span style="font-size: 0.78rem; color: var(--text-muted);" title="${s.submissionNotes || ''}">${(s.submissionNotes || '—').slice(0, 36)}...</span></td>
+            <td>
+              ${
+                s.grade
+                  ? `<span class="seat-pill" style="color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.4); font-weight: 700;">${s.grade}</span>`
+                  : '<span class="seat-pill" style="color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.4);">Ungraded</span>'
+              }
+            </td>
+            <td>
+              <button class="btn-edit-slot" onclick="openGradingModal('${s.studentId}')">
+                ✏️ Grade / Feedback
+              </button>
+            </td>
+          </tr>
+        `;
+          })
+          .join('');
+      }
+
+      // 2. Not Submitted Table
+      const notSubBody = document.getElementById('notSubmittedStudentsTableBody');
+      const notSubmitted = cachedRosterData.notSubmitted || [];
+
+      if (notSubmitted.length === 0) {
+        notSubBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--accent-emerald); padding: 20px;">🎉 100% Submission! All enrolled students have submitted this assignment.</td></tr>';
+      } else {
+        notSubBody.innerHTML = notSubmitted
+          .map(
+            (s) => `
+          <tr>
+            <td>
+              <strong>${s.studentName}</strong>
+              <div style="font-size: 0.74rem; color: var(--text-muted); font-family: monospace;">${s.studentId}</div>
+            </td>
+            <td>${s.program}</td>
+            <td><a href="mailto:${s.email}" style="color: var(--primary-light); text-decoration: underline;">${s.email}</a></td>
+            <td>${s.dueDate}</td>
+            <td><span class="roster-pill-pending">NOT SUBMITTED</span></td>
+            <td>
+              <button class="btn-pill" style="border-color: rgba(244, 63, 94, 0.3); color: var(--accent-rose);" onclick="sendStudentReminder('${s.studentName}', '${s.email}')">
+                📢 Send Reminder
+              </button>
+            </td>
+          </tr>
+        `
+          )
+          .join('');
+      }
+    }
+
+    function switchRosterView(view, btnEl) {
+      document.querySelectorAll('#adminRosterSection .day-tab-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      const subTable = document.getElementById('submittedStudentsTableWrapper');
+      const notSubTable = document.getElementById('notSubmittedStudentsTableWrapper');
+
+      if (view === 'submitted') {
+        subTable.style.display = 'block';
+        notSubTable.style.display = 'none';
+      } else {
+        subTable.style.display = 'none';
+        notSubTable.style.display = 'block';
+      }
+    }
+
+    function sendStudentReminder(name, email) {
+      showToast(`Automated reminder email dispatched to ${name} (${email})!`);
+    }
+
+    // Grading Modal Controls
+    function openGradingModal(studentId) {
+      const s = cachedSubmittedMap[studentId];
+      if (!s) return;
+      document.getElementById('gradingAsgId').value = cachedRosterData.assignment.id;
+      document.getElementById('gradingStudentId').value = s.studentId;
+      document.getElementById('gradingModalSubtitle').textContent = `Candidate: ${s.studentName} (${s.studentId})`;
+
+      // Populate candidate solutions & attached files
+      const filesBox = document.getElementById('gradingFilesList');
+      const notesBox = document.getElementById('gradingNotesPreview');
+
+      const files = s.files || [];
+      if (files.length === 0) {
+        filesBox.innerHTML = '<span style="font-size: 0.76rem; color: var(--text-muted); font-style: italic;">No file attachments attached.</span>';
+      } else {
+        filesBox.innerHTML = files
+          .map(
+            (f) => `
+          <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-subtle);">
+            <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-main);">📄 ${f.fileName}</span>
+            <a href="${f.fileUrl}" target="_blank" download="${f.fileName}" class="pay-btn-primary" style="padding: 3px 8px; font-size: 0.72rem; text-decoration: none; border-radius: 4px;">
+              📥 Download File
+            </a>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      notesBox.textContent = s.submissionNotes ? `Notes: "${s.submissionNotes}"` : 'No candidate notes provided.';
+
+      document.getElementById('gradeScoreInput').value = s.grade || '95/100';
+      document.getElementById('gradeFeedbackInput').value = s.feedback || 'Excellent work on laboratory solution and test verification.';
+      document.getElementById('gradingModal').classList.add('active');
+    }
+
+    function closeGradingModal() {
+      document.getElementById('gradingModal').classList.remove('active');
+    }
+
+    async function handleSaveGrade(e) {
+      e.preventDefault();
+      const asgId = document.getElementById('gradingAsgId').value;
+      const studentId = document.getElementById('gradingStudentId').value;
+      const grade = document.getElementById('gradeScoreInput').value.trim();
+      const feedback = document.getElementById('gradeFeedbackInput').value.trim();
+
+      try {
+        await window.apiClient.gradeAssignment(asgId, studentId, grade, feedback);
+        showToast(`Grade "${grade}" saved for ${studentId}!`);
+        closeGradingModal();
+        await loadAssignmentRoster(asgId);
+      } catch (err) {
+        showToast(err.message || 'Failed to save grade', 'error');
+      }
+    }
+
+    // ==========================================
+    // 3. Student Fee Transactions & Bursar Oversight
+    // ==========================================
+    async function loadAdminFeeTransactions() {
+      try {
+        const res = await window.apiClient.getAdminFeeTransactions();
+        const { analytics, transactions } = res.data;
+        cachedAllFeeTransactions = transactions || [];
+
+        document.getElementById('valAdminTotalBilled').textContent = `$${analytics.totalTuitionBilled.toLocaleString()}`;
+        document.getElementById('valAdminTotalCollected').textContent = `$${analytics.totalCollected.toLocaleString()}`;
+        document.getElementById('valAdminCollectionRate').textContent = `${analytics.collectionRate} Collection Rate`;
+        document.getElementById('valAdminTotalPending').textContent = `$${analytics.totalPending.toLocaleString()}`;
+        document.getElementById('valAdminTotalTxns').textContent = analytics.totalTransactions;
+
+        renderAdminFeeTable(cachedAllFeeTransactions);
+      } catch (err) {
+        console.error('Error loading fee transactions:', err);
+      }
+    }
+
+    function renderAdminFeeTable(transactions) {
+      const tbody = document.getElementById('adminFeesTableBody');
+      if (!tbody) return;
+
+      cachedTransactionsMap = {};
+
+      if (transactions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 24px;">No fee transactions match search filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = transactions
+        .map((t) => {
+          cachedTransactionsMap[t.transactionId] = t;
+
+          let methodBadge = t.method;
+          if (t.method === 'NET_BANKING') {
+            methodBadge = `<span class="seat-pill" style="border-color: rgba(99,102,241,0.4); color: var(--primary-light);">🏛️ NetBanking: ${t.bankName || 'HDFC Bank'}</span>`;
+          } else if (t.method === 'UPI') {
+            methodBadge = `<span class="seat-pill" style="border-color: rgba(16,185,129,0.4); color: var(--accent-emerald);">📱 UPI: ${t.upiId || 'GPay'}</span>`;
+          } else if (t.cardLast4) {
+            methodBadge = `<span class="seat-pill">💳 Card (•••• ${t.cardLast4})</span>`;
+          } else {
+            methodBadge = `<span class="seat-pill">${t.method}</span>`;
+          }
+
+          return `
+        <tr>
+          <td>
+            <strong>${t.studentName}</strong>
+            <div style="font-size: 0.74rem; color: var(--text-muted); font-family: monospace;">${t.studentId}</div>
+          </td>
+          <td><strong style="color: var(--primary-light);">${t.receiptNumber}</strong></td>
+          <td><span style="font-family: monospace; font-size: 0.78rem;">${t.transactionId}</span></td>
+          <td><strong style="color: var(--accent-emerald); font-size: 0.95rem;">$${t.amount.toLocaleString()}</strong></td>
+          <td>${methodBadge}</td>
+          <td>${t.date}</td>
+          <td><span class="seat-pill" style="color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.4);">${t.status}</span></td>
+          <td>
+            ${
+              t.studentPendingBalance === 0
+                ? '<span style="color: var(--accent-emerald); font-weight: 700;">$0 (Settled)</span>'
+                : `<span style="color: var(--accent-amber); font-weight: 700;">$${t.studentPendingBalance.toLocaleString()}</span>`
+            }
+          </td>
+          <td>
+            <button class="btn-pill" onclick="openReceiptModal('${t.transactionId}')">
+              📄 View Receipt
+            </button>
+          </td>
+        </tr>
+      `;
+        })
+        .join('');
+    }
+
+    function filterAdminFeeTransactions() {
+      const search = document.getElementById('feeSearchInput').value.toLowerCase().trim();
+      const status = document.getElementById('feeStatusFilter').value;
+
+      let filtered = [...cachedAllFeeTransactions];
+      if (status) {
+        filtered = filtered.filter((t) => t.status.toLowerCase() === status.toLowerCase());
+      }
+      if (search) {
+        filtered = filtered.filter(
+          (t) =>
+            t.studentName.toLowerCase().includes(search) ||
+            t.studentId.toLowerCase().includes(search) ||
+            t.receiptNumber.toLowerCase().includes(search) ||
+            t.transactionId.toLowerCase().includes(search) ||
+            (t.bankName && t.bankName.toLowerCase().includes(search)) ||
+            (t.bankRefNo && t.bankRefNo.toLowerCase().includes(search))
+        );
+      }
+      renderAdminFeeTable(filtered);
+    }
+
+    function openReceiptModal(txnId) {
+      const t = cachedTransactionsMap[txnId];
+      if (!t) return;
+      document.getElementById('receiptModalNo').textContent = t.receiptNumber;
+      document.getElementById('receiptModalTxnId').textContent = t.transactionId;
+      document.getElementById('receiptModalStudent').textContent = `${t.studentName} (${t.studentId})`;
+      document.getElementById('receiptModalDate').textContent = t.date;
+      
+      let methodText = t.method;
+      if (t.method === 'NET_BANKING') {
+        methodText = `Net Banking (${t.bankName || 'HDFC Bank'}) • UTR: ${t.bankRefNo || 'UTR-CLEARED'}`;
+      } else if (t.method === 'UPI') {
+        methodText = `UPI (${t.upiId || 'alex.morgan@oksbi'}) • Ref: ${t.bankRefNo || 'UPI-CLEARED'}`;
+      } else if (t.cardLast4) {
+        methodText = `Credit Card (•••• ${t.cardLast4})`;
+      }
+      document.getElementById('receiptModalMethod').textContent = methodText;
+      document.getElementById('receiptModalStatus').textContent = t.status;
+      document.getElementById('receiptModalAmount').textContent = `$${t.amount.toLocaleString()}.00`;
+      document.getElementById('adminReceiptModal').classList.add('active');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('adminReceiptModal').classList.remove('active');
+    }
+
+    // ==========================================
+    // 4. Assignment Creation & Dispatch
+    // ==========================================
+    async function handleCreateAssignment(e) {
+      e.preventDefault();
+      const payload = {
+        courseCode: document.getElementById('asgCourseCode').value,
+        title: document.getElementById('asgTitle').value.trim(),
+        dueDate: document.getElementById('asgDueDate').value.trim(),
+        maxPoints: Number(document.getElementById('asgPoints').value),
+        description: document.getElementById('asgDescription').value.trim(),
+      };
+
+      try {
+        const res = await window.apiClient.createAssignment(payload);
+        showToast(res.message);
+        document.getElementById('newAssignmentForm').reset();
+        await initAssignmentRosterModule();
+      } catch (err) {
+        showToast(err.message || 'Failed to create assignment', 'error');
+      }
+    }
+
+    function handleAdminLogout() {
+      window.apiClient.setToken(null);
+      localStorage.removeItem('portal_current_user');
+      window.location.href = '/login.html';
+    }
+
+    function switchAdminSection(section) {
+      document.querySelectorAll('.sidebar-nav .nav-link').forEach((l) => l.classList.remove('active'));
+      if (section === 'timetable') {
+        document.getElementById('navAdminTimetable')?.classList.add('active');
+        document.getElementById('adminTimetableSection').scrollIntoView({ behavior: 'smooth' });
+      } else if (section === 'roster') {
+        document.getElementById('navAdminRoster')?.classList.add('active');
+        document.getElementById('adminRosterSection').scrollIntoView({ behavior: 'smooth' });
+      } else if (section === 'assignments') {
+        document.getElementById('navAdminAssignments')?.classList.add('active');
+        document.getElementById('adminAssignmentsSection').scrollIntoView({ behavior: 'smooth' });
+      } else if (section === 'fees') {
+        document.getElementById('navAdminFees')?.classList.add('active');
+        document.getElementById('adminFeesSection').scrollIntoView({ behavior: 'smooth' });
+      } else if (section === 'hostel') {
+        document.getElementById('navAdminHostel')?.classList.add('active');
+        document.getElementById('adminHostelSection').scrollIntoView({ behavior: 'smooth' });
+      } else if (section === 'attendance') {
+        document.getElementById('navAdminAttendance')?.classList.add('active');
+        document.getElementById('adminAttendanceSection').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // ==========================================
+    // 5. Campus Residence & Hostel Roster Module
+    // ==========================================
+    async function loadAdminHostelRoster() {
+      try {
+        const res = await window.apiClient.getAdminHostelRoster();
+        const { analytics, allocations, blocks } = res.data;
+        cachedHostelAllocations = allocations || [];
+        cachedHostelBlocks = blocks || [];
+
+        // Update KPI Metrics
+        document.getElementById('valAdminHostelResidents').textContent = analytics.totalAllocatedBeds;
+        document.getElementById('valAdminHostelRevenue').textContent = `$${analytics.totalHostelRevenue.toLocaleString()}`;
+        document.getElementById('valAdminHostelPaid').textContent = analytics.paidCount;
+        document.getElementById('valAdminHostelPending').textContent = analytics.pendingCount;
+        document.getElementById('valAdminHostelOccupancy').textContent = `${analytics.occupancyRate} Campus Occupancy`;
+
+        renderAdminHostelTable(cachedHostelAllocations);
+      } catch (err) {
+        console.error('Error fetching admin hostel roster:', err);
+        showToast(err.message || 'Failed to fetch hostel roster', 'error');
+      }
+    }
+
+    function renderAdminHostelTable(allocations) {
+      const tbody = document.getElementById('adminHostelTableBody');
+      if (!tbody) return;
+
+      if (allocations.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 24px;">No student hostel bookings match the current filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = allocations
+        .map((a) => {
+          const isPaid = a.feeStatus === 'PAID';
+          return `
+          <tr>
+            <td>
+              <div style="font-weight: 700; color: #fff;">${a.studentName}</div>
+              <div style="font-size: 0.76rem; color: var(--text-muted); font-family: monospace;">${a.studentId}</div>
+            </td>
+            <td><span style="font-size: 0.8rem; color: var(--text-muted);">${a.program || 'Computer Science'}</span></td>
+            <td><strong>${a.blockName}</strong></td>
+            <td>
+              <span class="slot-room-pill" style="font-size: 0.82rem; color: var(--accent-cyan);">Room ${a.roomNumber}</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 2px;">${a.bedNumber}</span>
+            </td>
+            <td><span style="font-size: 0.8rem;">${a.roomTypeName}</span></td>
+            <td><span style="font-size: 0.8rem; color: var(--accent-emerald);">🥗 ${a.mealPlanName}</span></td>
+            <td style="font-weight: 700; color: var(--accent-amber);">$${a.hostelFee.toLocaleString()}.00</td>
+            <td>
+              <span class="seat-pill" style="font-size: 0.74rem; ${isPaid ? 'color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.4);' : 'color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.4);'}">
+                ${isPaid ? '✅ PAID' : '⚠️ PENDING'}
+              </span>
+            </td>
+            <td>
+              <button class="btn-edit-slot" style="font-size: 0.76rem; padding: 4px 10px;" onclick="openHostelResidentModal('${a.studentId}')">
+                🔍 Details
+              </button>
+            </td>
+          </tr>
+        `;
+        })
+        .join('');
+    }
+
+    function filterAdminHostelRoster() {
+      const q = (document.getElementById('hostelSearchInput')?.value || '').toLowerCase().trim();
+      const statusFilter = (document.getElementById('hostelStatusFilter')?.value || '').toUpperCase();
+      const blockFilter = document.getElementById('hostelBlockFilter')?.value || '';
+
+      let filtered = cachedHostelAllocations.filter((a) => {
+        const matchesQuery =
+          !q ||
+          a.studentName.toLowerCase().includes(q) ||
+          a.studentId.toLowerCase().includes(q) ||
+          a.roomNumber.toLowerCase().includes(q) ||
+          a.blockName.toLowerCase().includes(q);
+
+        const matchesStatus = !statusFilter || a.feeStatus.toUpperCase() === statusFilter;
+        const matchesBlock = !blockFilter || a.blockId === blockFilter;
+
+        return matchesQuery && matchesStatus && matchesBlock;
+      });
+
+      renderAdminHostelTable(filtered);
+    }
+
+    function openHostelResidentModal(studentId) {
+      const a = cachedHostelAllocations.find((item) => item.studentId === studentId);
+      if (!a) return;
+
+      document.getElementById('residentModalBlockName').textContent = a.blockName;
+      document.getElementById('residentModalStudent').textContent = a.studentName;
+      document.getElementById('residentModalStudentId').textContent = a.studentId;
+      document.getElementById('residentModalRoomBed').textContent = `Room ${a.roomNumber} (${a.bedNumber})`;
+      document.getElementById('residentModalRoomType').textContent = a.roomTypeName;
+      document.getElementById('residentModalMealPlan').textContent = a.mealPlanName;
+      
+      const isPaid = a.feeStatus === 'PAID';
+      const statusEl = document.getElementById('residentModalFeeStatus');
+      statusEl.textContent = isPaid ? '✅ BURSAR CLEARED (PAID)' : '⚠️ PENDING PAYMENT';
+      statusEl.style.color = isPaid ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+
+      document.getElementById('residentModalWarden').textContent = a.warden;
+      document.getElementById('residentModalWardenContact').textContent = a.wardenContact;
+      document.getElementById('residentModalFeeAmount').textContent = `$${a.hostelFee.toLocaleString()}.00`;
+      document.getElementById('residentModalPendingAmount').textContent = `$${(a.studentPendingBalance || 0).toLocaleString()}.00`;
+
+      document.getElementById('adminHostelResidentModal').classList.add('active');
+    }
+
+    function closeHostelResidentModal() {
+      document.getElementById('adminHostelResidentModal').classList.remove('active');
+    }
+
+    // ==========================================
+    // 6. Teacher Digital Roll-Call & Attendance Module
+    // ==========================================
+    let cachedAttendanceCourses = [];
+    let currentAttendanceCourseId = 'crs_cs401';
+    let currentAttendanceRoster = [];
+    let rollCallState = {}; // studentId -> { status: 'PRESENT'|'ABSENT'|'LATE'|'EXCUSED', remarks: '' }
+
+    async function initAdminAttendanceModule() {
+      try {
+        const dateInput = document.getElementById('attendanceSessionDate');
+        if (dateInput && !dateInput.value) {
+          dateInput.value = new Date().toISOString().split('T')[0];
+        }
+
+        const res = await window.apiClient.getAdminAttendanceCourses();
+        cachedAttendanceCourses = res.data?.courses || [];
+
+        const select = document.getElementById('attendanceCourseSelect');
+        if (!select) return;
+
+        select.innerHTML = cachedAttendanceCourses
+          .map((c) => `<option value="${c.id}">${c.code}: ${c.title} (${c.instructor})</option>`)
+          .join('');
+
+        if (cachedAttendanceCourses.length > 0) {
+          currentAttendanceCourseId = cachedAttendanceCourses[0].id;
+          select.value = currentAttendanceCourseId;
+          await loadAttendanceCourseRoster(currentAttendanceCourseId);
+        }
+      } catch (err) {
+        console.error('Error initializing digital attendance module:', err);
+      }
+    }
+
+    async function onAttendanceCourseChange() {
+      const select = document.getElementById('attendanceCourseSelect');
+      if (!select) return;
+      currentAttendanceCourseId = select.value;
+      await loadAttendanceCourseRoster(currentAttendanceCourseId);
+    }
+
+    async function loadAttendanceCourseRoster(courseId) {
+      const tableBody = document.getElementById('adminAttendanceTableBody');
+      const metaTag = document.getElementById('attendanceCourseMetaTag');
+      if (!tableBody) return;
+
+      tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">Loading enrolled student roll-call roster...</td></tr>';
+
+      try {
+        const res = await window.apiClient.getAdminCourseRoster(courseId);
+        const { course, enrolledCount, roster } = res.data;
+        currentAttendanceRoster = roster || [];
+
+        if (metaTag) {
+          metaTag.innerHTML = `<strong>${course.code}</strong> • ${course.instructor} • 📍 ${course.location} • ⏰ ${course.schedule}`;
+        }
+
+        // Initialize rollCallState: All students default to PRESENT
+        rollCallState = {};
+        currentAttendanceRoster.forEach((s) => {
+          rollCallState[s.studentId] = {
+            status: 'PRESENT',
+            remarks: '',
+          };
+        });
+
+        renderAttendanceRosterTable();
+        updateAttendanceKpiMetrics();
+      } catch (err) {
+        console.error('Error loading attendance roster:', err);
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-rose); padding: 20px;">Failed to load attendance roster: ${err.message}</td></tr>`;
+      }
+    }
+
+    function renderAttendanceRosterTable() {
+      const tableBody = document.getElementById('adminAttendanceTableBody');
+      if (!tableBody) return;
+
+      if (currentAttendanceRoster.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">No students enrolled in this course.</td></tr>';
+        return;
+      }
+
+      tableBody.innerHTML = currentAttendanceRoster
+        .map((s) => {
+          const currentCall = rollCallState[s.studentId] || { status: 'PRESENT', remarks: '' };
+          const pctClass = s.percentage >= 85 ? 'good' : s.percentage >= 75 ? 'warning' : 'shortage';
+          const initials = s.name.split(' ').map((n) => n[0]).join('').slice(0, 2);
+
+          return `
+          <tr id="attRow_${s.studentId}">
+            <td>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 36px; height: 36px; border-radius: 50%; background: ${s.isCustomAdded ? 'rgba(6, 182, 212, 0.2)' : 'rgba(99, 102, 241, 0.2)'}; color: ${s.isCustomAdded ? 'var(--accent-cyan)' : 'var(--primary-light)'}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; border: 1px solid ${s.isCustomAdded ? 'rgba(6, 182, 212, 0.4)' : 'rgba(99, 102, 241, 0.3)'};">
+                  ${initials}
+                </div>
+                <div>
+                  <div style="font-weight: 700; color: #fff; display: flex; align-items: center;">
+                    ${s.name}
+                    ${s.isCustomAdded ? '<span style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); font-weight: 700; margin-left: 6px; border: 1px solid rgba(6, 182, 212, 0.3);">ENROLLED</span>' : ''}
+                  </div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted); font-family: monospace;">${s.studentId}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span style="font-size: 0.82rem; color: var(--text-muted);">${s.program || 'B.S. Computer Science'}</span>
+            </td>
+            <td>
+              <span style="font-size: 0.84rem; font-weight: 600;">${s.attendedLectures} / ${s.totalLectures}</span>
+              <span style="font-size: 0.74rem; color: var(--text-muted); display: block;">Lectures</span>
+            </td>
+            <td>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="attendance-pct-pill ${pctClass}">${s.percentage}%</span>
+                ${s.isShortage ? '<span style="font-size: 0.7rem; color: var(--accent-rose); font-weight: 700;">⚠️ SHORTAGE</span>' : ''}
+              </div>
+            </td>
+            <td>
+              <div class="roll-call-btn-group" id="rollGroup_${s.studentId}">
+                <button type="button" class="roll-btn ${currentCall.status === 'PRESENT' ? 'active-present' : ''}" onclick="setStudentRollCall('${s.studentId}', 'PRESENT')">
+                  ✓ Present
+                </button>
+                <button type="button" class="roll-btn ${currentCall.status === 'ABSENT' ? 'active-absent' : ''}" onclick="setStudentRollCall('${s.studentId}', 'ABSENT')">
+                  ✕ Absent
+                </button>
+                <button type="button" class="roll-btn ${currentCall.status === 'LATE' ? 'active-late' : ''}" onclick="setStudentRollCall('${s.studentId}', 'LATE')">
+                  ⏰ Late
+                </button>
+                <button type="button" class="roll-btn ${currentCall.status === 'EXCUSED' ? 'active-excused' : ''}" onclick="setStudentRollCall('${s.studentId}', 'EXCUSED')">
+                  📝 Excused
+                </button>
+              </div>
+            </td>
+            <td>
+              <input type="text" class="pay-input" style="width: 100%; padding: 6px 10px; font-size: 0.8rem;" 
+                placeholder="Optional excuse / reason..." 
+                value="${currentCall.remarks || ''}" 
+                oninput="setStudentRemarks('${s.studentId}', this.value)">
+            </td>
+            <td style="text-align: center;">
+              <button type="button" class="btn-pill" onclick="removeStudentFromAttendance('${s.studentId}', '${s.name.replace(/'/g, "\\'")}')" 
+                style="padding: 4px 8px; font-size: 0.72rem; border-color: rgba(244, 63, 94, 0.35); color: var(--accent-rose); background: rgba(244, 63, 94, 0.08);" 
+                title="Remove ${s.name} from course roster">
+                ✕ Remove
+              </button>
+            </td>
+          </tr>
+        `;
+        })
+        .join('');
+    }
+
+    function setStudentRollCall(studentId, status) {
+      if (!rollCallState[studentId]) {
+        rollCallState[studentId] = { status: 'PRESENT', remarks: '' };
+      }
+      rollCallState[studentId].status = status;
+
+      const group = document.getElementById(`rollGroup_${studentId}`);
+      if (group) {
+        group.querySelectorAll('.roll-btn').forEach((btn) => {
+          btn.classList.remove('active-present', 'active-absent', 'active-late', 'active-excused');
+        });
+        if (status === 'PRESENT') group.children[0]?.classList.add('active-present');
+        else if (status === 'ABSENT') group.children[1]?.classList.add('active-absent');
+        else if (status === 'LATE') group.children[2]?.classList.add('active-late');
+        else if (status === 'EXCUSED') group.children[3]?.classList.add('active-excused');
+      }
+
+      updateAttendanceKpiMetrics();
+    }
+
+    function setStudentRemarks(studentId, remarks) {
+      if (!rollCallState[studentId]) {
+        rollCallState[studentId] = { status: 'PRESENT', remarks: '' };
+      }
+      rollCallState[studentId].remarks = remarks;
+    }
+
+    function markAllAttendance(status) {
+      currentAttendanceRoster.forEach((s) => {
+        if (!rollCallState[s.studentId]) rollCallState[s.studentId] = { remarks: '' };
+        rollCallState[s.studentId].status = status;
+      });
+      renderAttendanceRosterTable();
+      updateAttendanceKpiMetrics();
+      showToast(`Marked all ${currentAttendanceRoster.length} students as ${status}!`);
+    }
+
+    function updateAttendanceKpiMetrics() {
+      const total = currentAttendanceRoster.length;
+      let present = 0;
+      let absent = 0;
+      let late = 0;
+      let excused = 0;
+
+      Object.values(rollCallState).forEach((rec) => {
+        if (rec.status === 'PRESENT') present++;
+        else if (rec.status === 'ABSENT') absent++;
+        else if (rec.status === 'LATE') late++;
+        else if (rec.status === 'EXCUSED') excused++;
+      });
+
+      const effectivePresent = present + late;
+      const pct = total > 0 ? Math.round((effectivePresent / total) * 100) : 0;
+      const shortages = currentAttendanceRoster.filter((s) => s.isShortage).length;
+
+      const elTotal = document.getElementById('attCardEnrolledCount');
+      const elPres = document.getElementById('attCardPresentCount');
+      const elPct = document.getElementById('attCardPresentPercent');
+      const elAbs = document.getElementById('attCardAbsentCount');
+      const elShortage = document.getElementById('attCardShortageCount');
+
+      if (elTotal) elTotal.textContent = total;
+      if (elPres) elPres.textContent = `${effectivePresent} / ${total}`;
+      if (elPct) elPct.textContent = `${pct}% Present (${late} late, ${excused} excused)`;
+      if (elAbs) elAbs.textContent = absent;
+      if (elShortage) elShortage.textContent = shortages;
+    }
+
+    async function submitDigitalAttendance() {
+      const btn = document.getElementById('btnSubmitAttendance');
+      const date = document.getElementById('attendanceSessionDate')?.value || new Date().toISOString().split('T')[0];
+      const slot = document.getElementById('attendanceSessionSlot')?.value || '10:00 AM - 11:30 AM';
+      const topic = document.getElementById('attendanceSessionTopic')?.value.trim() || 'Course Core Lecture';
+
+      const records = currentAttendanceRoster.map((s) => ({
+        studentId: s.studentId,
+        status: rollCallState[s.studentId]?.status || 'PRESENT',
+        remarks: rollCallState[s.studentId]?.remarks || '',
+      }));
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Submitting Roll Call...';
+        }
+
+        const res = await window.apiClient.recordAttendanceSession({
+          courseId: currentAttendanceCourseId,
+          date,
+          slot,
+          topic,
+          records,
+        });
+
+        showToast(res.message);
+
+        // Reload roster to reflect new lecture totals and percentages
+        await loadAttendanceCourseRoster(currentAttendanceCourseId);
+      } catch (err) {
+        showToast(err.message || 'Failed to submit attendance', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><span>Save & Submit Attendance</span>`;
+        }
+      }
+    }
+
+    async function openAttendanceSessionsModal() {
+      const modal = document.getElementById('adminAttendanceSessionsModal');
+      const tbody = document.getElementById('attendanceSessionsModalTableBody');
+      const title = document.getElementById('sessionsModalTitle');
+      if (!modal || !tbody) return;
+
+      modal.classList.add('active');
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">Fetching past sessions...</td></tr>';
+
+      try {
+        const res = await window.apiClient.getAdminAttendanceSessions(currentAttendanceCourseId);
+        const { sessions } = res.data;
+
+        if (title) {
+          title.textContent = `Past Sessions Log: ${currentAttendanceCourseId.toUpperCase().replace('CRS_', '')}`;
+        }
+
+        if (!sessions || sessions.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">No attendance sessions logged for this course yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = sessions
+          .map((s) => {
+            const isGood = (s.attendancePercentage || 0) >= 80;
+            return `
+            <tr>
+              <td>
+                <div style="font-weight: 700; color: #fff;">${s.date}</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted);">${s.slot}</div>
+              </td>
+              <td>
+                <span class="course-code-pill">${s.courseCode}</span>
+              </td>
+              <td>
+                <div style="font-weight: 600; color: #e2e8f0;">${s.topic}</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">${s.courseTitle}</div>
+              </td>
+              <td>
+                <span style="font-weight: 700; color: ${isGood ? 'var(--accent-emerald)' : 'var(--accent-amber)'};">
+                  ${(s.presentCount || 0) + (s.lateCount || 0)} / ${s.totalStudents}
+                </span>
+                <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">${s.absentCount || 0} Absent</span>
+              </td>
+              <td>
+                <span class="seat-pill" style="${isGood ? 'color: var(--accent-emerald); border-color: rgba(16, 185, 129, 0.4);' : 'color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.4);'}">
+                  ${s.attendancePercentage}% Attendance
+                </span>
+              </td>
+              <td>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">${s.recordedBy || 'Faculty'}</span>
+              </td>
+            </tr>
+          `;
+          })
+          .join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-rose); padding: 20px;">Failed to load sessions: ${err.message}</td></tr>`;
+      }
+    }
+
+    function closeAttendanceSessionsModal() {
+      const modal = document.getElementById('adminAttendanceSessionsModal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    // ==========================================
+    // Add & Remove Students to Attendance Roster
+    // ==========================================
+    let cachedAvailableStudents = [];
+
+    async function openAddStudentAttendanceModal() {
+      const modal = document.getElementById('adminAddStudentAttendanceModal');
+      if (!modal) return;
+
+      const courseSelect = document.getElementById('attendanceCourseSelect');
+      if (courseSelect && courseSelect.value) {
+        currentAttendanceCourseId = courseSelect.value;
+      }
+
+      // Immediately activate modal so teacher sees it instantly
+      modal.classList.add('active');
+
+      const title = document.getElementById('addStudentModalTitle');
+      const subtitle = document.getElementById('addStudentModalSubtitle');
+      const select = document.getElementById('selectAvailableStudent');
+
+      const course = cachedAttendanceCourses.find((c) => c.id === currentAttendanceCourseId) || {
+        code: (currentAttendanceCourseId || 'CS-401').replace('crs_', '').toUpperCase(),
+        title: 'Selected Course',
+      };
+      if (title) title.textContent = `Add Student to ${course.code} Roster`;
+      if (subtitle)
+        subtitle.textContent = `Enroll or add a student into the digital roll call for ${course.title || course.code}.`;
+
+      document.getElementById('addStuName').value = '';
+      document.getElementById('addStuId').value = '';
+      document.getElementById('addStuProgram').value = 'B.S. Computer Science';
+      document.getElementById('addStuEmail').value = '';
+      document.getElementById('addStuAttended').value = '';
+      document.getElementById('addStuTotal').value = '';
+      document.getElementById('addStuNotes').value = '';
+
+      switchAddStudentMode('directory');
+
+      try {
+        if (select) {
+          select.innerHTML = '<option value="">Loading university students...</option>';
+        }
+        const res = await window.apiClient.getAvailableStudentsForCourse(currentAttendanceCourseId);
+        cachedAvailableStudents = res.data?.availableStudents || [];
+
+        if (select) {
+          if (cachedAvailableStudents.length === 0) {
+            select.innerHTML = '<option value="">(All university directory students currently enrolled)</option>';
+          } else {
+            select.innerHTML =
+              '<option value="">-- Choose student from directory --</option>' +
+              cachedAvailableStudents
+                .map((s) => `<option value="${s.studentId}">${s.name} (${s.studentId}) - ${s.program}</option>`)
+                .join('');
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load available students:', err);
+        if (select) select.innerHTML = '<option value="">(Use custom inputs below)</option>';
+      }
+    }
+
+    async function quickAddStudentInline() {
+      const nameInput = document.getElementById('quickAddStudentName');
+      const idInput = document.getElementById('quickAddStudentId');
+      const progInput = document.getElementById('quickAddStudentProgram');
+      const btn = document.getElementById('btnQuickAddInline');
+
+      const name = nameInput?.value.trim();
+      const studentId = idInput?.value.trim();
+      const program = progInput?.value || 'B.S. Computer Science';
+
+      if (!name) {
+        showToast('Please type a student name to enroll', 'error');
+        nameInput?.focus();
+        return;
+      }
+
+      const courseSelect = document.getElementById('attendanceCourseSelect');
+      if (courseSelect && courseSelect.value) {
+        currentAttendanceCourseId = courseSelect.value;
+      }
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Enrolling...';
+        }
+
+        const payload = {
+          name,
+          studentId: studentId || undefined,
+          program,
+        };
+
+        const res = await window.apiClient.addStudentToAttendanceRoster(currentAttendanceCourseId, payload);
+        showToast(res.message);
+        if (nameInput) nameInput.value = '';
+        if (idInput) idInput.value = '';
+
+        await loadAttendanceCourseRoster(currentAttendanceCourseId);
+      } catch (err) {
+        showToast(err.message || 'Failed to enroll student', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>➕ Add to Roster</span>';
+        }
+      }
+    }
+
+    function closeAddStudentAttendanceModal() {
+      const modal = document.getElementById('adminAddStudentAttendanceModal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function switchAddStudentMode(mode) {
+      const tabDir = document.getElementById('tabPickDirectoryStudent');
+      const tabCust = document.getElementById('tabEnterCustomStudent');
+      const secDir = document.getElementById('sectionDirectoryPick');
+
+      if (mode === 'directory') {
+        if (tabDir) {
+          tabDir.style.background = 'var(--primary-base)';
+          tabDir.style.color = '#fff';
+        }
+        if (tabCust) {
+          tabCust.style.background = 'transparent';
+          tabCust.style.color = 'var(--text-muted)';
+        }
+        if (secDir) secDir.style.display = 'block';
+      } else {
+        if (tabDir) {
+          tabDir.style.background = 'transparent';
+          tabDir.style.color = 'var(--text-muted)';
+        }
+        if (tabCust) {
+          tabCust.style.background = 'var(--primary-base)';
+          tabCust.style.color = '#fff';
+        }
+        if (secDir) secDir.style.display = 'none';
+      }
+    }
+
+    function onSelectAvailableStudentChange() {
+      const select = document.getElementById('selectAvailableStudent');
+      const studentId = select?.value;
+      if (!studentId) return;
+
+      const found = cachedAvailableStudents.find((s) => s.studentId === studentId);
+      if (found) {
+        document.getElementById('addStuName').value = found.name;
+        document.getElementById('addStuId').value = found.studentId;
+        document.getElementById('addStuProgram').value = found.program;
+        document.getElementById('addStuEmail').value = found.email;
+      }
+    }
+
+    async function handleAddStudentToAttendance(event) {
+      event.preventDefault();
+      const btn = document.getElementById('btnAddStudentSubmit');
+
+      const name = document.getElementById('addStuName')?.value.trim();
+      const studentId = document.getElementById('addStuId')?.value.trim();
+      const program = document.getElementById('addStuProgram')?.value.trim();
+      const email = document.getElementById('addStuEmail')?.value.trim();
+      const attended = document.getElementById('addStuAttended')?.value;
+      const total = document.getElementById('addStuTotal')?.value;
+      const notes = document.getElementById('addStuNotes')?.value.trim();
+
+      if (!name) {
+        showToast('Please enter student name', 'error');
+        return;
+      }
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Enrolling Student...';
+        }
+
+        const payload = {
+          name,
+          studentId: studentId || undefined,
+          program: program || undefined,
+          email: email || undefined,
+          initialAttended: attended !== '' ? Number(attended) : undefined,
+          initialTotal: total !== '' ? Number(total) : undefined,
+          notes: notes || undefined,
+        };
+
+        const res = await window.apiClient.addStudentToAttendanceRoster(currentAttendanceCourseId, payload);
+        showToast(res.message);
+        closeAddStudentAttendanceModal();
+
+        // Refresh roster
+        await loadAttendanceCourseRoster(currentAttendanceCourseId);
+      } catch (err) {
+        showToast(err.message || 'Failed to add student to attendance', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Add Student to Roll Call';
+        }
+      }
+    }
+
+    async function removeStudentFromAttendance(studentId, studentName) {
+      if (!confirm(`Are you sure you want to remove ${studentName} (${studentId}) from this course attendance roster?`)) {
+        return;
+      }
+
+      try {
+        const res = await window.apiClient.removeStudentFromAttendanceRoster(currentAttendanceCourseId, studentId);
+        showToast(res.message);
+        await loadAttendanceCourseRoster(currentAttendanceCourseId);
+      } catch (err) {
+        showToast(err.message || 'Failed to remove student', 'error');
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<span>⚡ ${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
